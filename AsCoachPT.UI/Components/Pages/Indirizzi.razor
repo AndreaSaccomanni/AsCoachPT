@@ -2,12 +2,10 @@
 @inject IndirizzoService IndirizziSvc
 @inject AuthenticationStateProvider AuthState
 
-<MudContainer MaxWidth="MaxWidth.Large" Class="my-8">
-    <div class="text-center">
-        <MudText Typo="Typo.h4" Color="Color.Primary">Tutti gli Indirizzi</MudText>
-        <MudText Typo="Typo.h6" Class="mb-6">
-            Qui puoi trovare tutti gli indirizzi e gli studi in cui lavoro, con le relative indicazioni stradali
-        </MudText>
+<MudContainer MaxWidth="MaxWidth.Large" Class="my-8 address-page">
+    <div class="page-head">
+        <h1 class="section-title">Tutti gli indirizzi</h1>
+        <p class="section-sub">Qui puoi trovare tutti gli indirizzi e gli studi in cui lavoro, con le relative indicazioni stradali.</p>
     </div>
 
     @if (isStaff)

@@ -98,9 +98,44 @@
         setTimeout(programmaOsservazione, 1400);
     }
 
+    // La home ha una navbar trasparente sopra la fotografia; dopo il primo
+    // tratto diventa un vetro scuro per mantenere leggibili logo e link.
+    // Sulle pagine interne la navbar è sticky e riceve solo un'ombra.
+    function initNavbarState() {
+        let inCoda = false;
+
+        function aggiorna() {
+            const navbar = document.querySelector(".navbar");
+            if (navbar) {
+                navbar.classList.toggle("is-scrolled", window.scrollY > 24);
+            }
+
+            // Sul telefono il pulsante WhatsApp non deve coprire i campi del
+            // form quando la sezione contatti è già sotto gli occhi.
+            const contatti = document.querySelector(".contatti-section");
+            const contattiVisibili = !!contatti &&
+                contatti.getBoundingClientRect().top < window.innerHeight * 0.72 &&
+                contatti.getBoundingClientRect().bottom > 80;
+            document.body.classList.toggle("contact-in-view", contattiVisibili);
+
+            inCoda = false;
+        }
+
+        function programmaAggiornamento() {
+            if (inCoda) return;
+            inCoda = true;
+            requestAnimationFrame(aggiorna);
+        }
+
+        window.addEventListener("scroll", programmaAggiornamento, { passive: true });
+        document.addEventListener("blazor:enhancedload", programmaAggiornamento);
+        programmaAggiornamento();
+    }
+
     function boot() {
         initCursor();
         initReveal();
+        initNavbarState();
     }
 
     if (document.readyState === "loading") {

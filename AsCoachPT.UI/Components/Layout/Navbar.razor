@@ -4,28 +4,29 @@
 <nav class="navbar navbar-expand-lg navbar-gradient py-3 px-3 @(IsHome ? "navbar-transparent text-light" : "navbar-dark")">
     <div class="container-fluid">
         <a href="/" class="navbar-brand d-flex align-items-center" style="color: var(--ink);">
-            <img src="@(IsHome ? "logo-bianco.webp" : "logo-colore.webp")" alt="A.S. Coach" />
+            <img src="@(IsHome ? "logo-bianco.webp" : "logo-colore.webp")" alt="A.S. Coach" width="322" height="120" />
             <span class="navbar-brand-text d-none d-lg-inline">Alessandro Saccomanni - PT</span>
         </a>
 
-        <button class="navbar-toggler d-lg-none p-0" type="button" aria-label="Apri menu" @onclick="ToggleMenu">
+        <button class="navbar-toggler d-lg-none p-0" type="button" aria-label="Apri menu"
+                aria-expanded="@(menuOpen ? "true" : "false")" aria-controls="menu-principale" @onclick="ToggleMenu">
             <span class="navbar-toggler-icon"></span>
         </button>
 
-        <div class="collapse navbar-collapse @(menuOpen ? "show" : string.Empty)">
+        <div id="menu-principale" class="collapse navbar-collapse @(menuOpen ? "show" : string.Empty)">
             <ul class="navbar-nav me-auto text-center">
-                <li class="nav-item"><a class="nav-link px-3" href="/" @onclick="CloseMenu">Home</a></li>
-                <li class="nav-item"><a class="nav-link px-3" href="/indirizzo" @onclick="CloseMenu">Indirizzi</a></li>
-                <li class="nav-item"><a class="nav-link px-3" href="/creaprenotazione" @onclick="CloseMenu">Prenota</a></li>
+                <li class="nav-item"><a class="nav-link px-3 @(IsCurrent("/") ? "is-current" : "")" href="/" aria-current="@(IsCurrent("/") ? "page" : null)" @onclick="CloseMenu">Home</a></li>
+                <li class="nav-item"><a class="nav-link px-3 @(IsCurrent("/indirizzo") ? "is-current" : "")" href="/indirizzo" aria-current="@(IsCurrent("/indirizzo") ? "page" : null)" @onclick="CloseMenu">Indirizzi</a></li>
+                <li class="nav-item"><a class="nav-link px-3 @(IsCurrent("/creaprenotazione") ? "is-current" : "")" href="/creaprenotazione" aria-current="@(IsCurrent("/creaprenotazione") ? "page" : null)" @onclick="CloseMenu">Prenota</a></li>
             </ul>
 
             <AuthorizeView>
                 <Authorized Context="auth">
                     <ul class="navbar-nav text-center">
-                        <li class="nav-item"><a class="nav-link px-3" href="/prenotazioni" @onclick="CloseMenu">Prenotazioni</a></li>
+                        <li class="nav-item"><a class="nav-link px-3 @(IsCurrent("/prenotazioni") ? "is-current" : "")" href="/prenotazioni" aria-current="@(IsCurrent("/prenotazioni") ? "page" : null)" @onclick="CloseMenu">Prenotazioni</a></li>
                         @if (auth.User.IsInRole(nameof(UserRole.ADMIN)) || auth.User.IsInRole(nameof(UserRole.PERSONAL_TRAINER)))
                         {
-                            <li class="nav-item"><a class="nav-link px-3" href="/utenti" @onclick="CloseMenu">Utenti</a></li>
+                            <li class="nav-item"><a class="nav-link px-3 @(IsCurrent("/utenti") ? "is-current" : "")" href="/utenti" aria-current="@(IsCurrent("/utenti") ? "page" : null)" @onclick="CloseMenu">Utenti</a></li>
                         }
                         <li class="nav-item">
                             <a class="navbar-user" href="/cambia-password" title="Cambia password" aria-label="Cambia password"
@@ -57,6 +58,17 @@
 
     // Vero in home, dove la navbar è trasparente sopra l'immagine.
     private bool IsHome => new Uri(NavigationManager.Uri).AbsolutePath is "/" or "";
+
+    /// <summary>
+    /// Evidenzia la voce di navigazione della pagina corrente, senza duplicare
+    /// la logica di routing nei singoli link.
+    /// </summary>
+    private bool IsCurrent(string href)
+    {
+        var corrente = new Uri(NavigationManager.Uri).AbsolutePath.TrimEnd('/');
+        var destinazione = href.TrimEnd('/');
+        return string.Equals(corrente, destinazione, StringComparison.OrdinalIgnoreCase);
+    }
 
     /// <summary>
     /// Il layout resta montato tra una pagina e l'altra: senza iscrizione a
