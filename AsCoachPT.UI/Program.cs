@@ -65,6 +65,19 @@ creatoreApp.Services.AddMudServices();
 creatoreApp.Services.AddInfrastructure(creatoreApp.Configuration);
 creatoreApp.Services.AddResponseCompression(opzioni => opzioni.EnableForHttps = true);
 
+// Sul piano Free Render spegne il servizio dopo 15 minuti senza traffico.
+// In produzione il servizio si manda un ping leggero ogni 10 minuti; il
+// workflow GitHub resta come sveglia esterna di riserva.
+if (!creatoreApp.Environment.IsDevelopment())
+{
+    creatoreApp.Services.AddHttpClient("keepalive", client =>
+    {
+        client.Timeout = TimeSpan.FromSeconds(20);
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("AsCoachPT-keepalive/1.0");
+    });
+    creatoreApp.Services.AddHostedService<KeepAliveService>();
+}
+
 // Cookie principale: sessione assoluta, rivalidata a ogni richiesta contro il database.
 var autenticazione = creatoreApp.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(opzioni =>
@@ -202,6 +215,9 @@ applicazioneWeb.UseStatusCodePagesWithReExecute("/not-found", createScopeForStat
 applicazioneWeb.UseAuthentication();
 applicazioneWeb.UseAuthorization();
 applicazioneWeb.UseAntiforgery();
+
+// Endpoint leggero per health check e keepalive: non tocca database né Blazor.
+applicazioneWeb.MapGet("/health", () => Results.Text("ok", "text/plain"));
 
 applicazioneWeb.MapStaticAssets();
 applicazioneWeb.MapRazorComponents<App>()

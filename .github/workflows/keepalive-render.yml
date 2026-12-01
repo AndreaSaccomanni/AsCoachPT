@@ -30,7 +30,11 @@ jobs:
         run: |
           set -euo pipefail
 
-          for url in "https://ascoach.onrender.com/" "https://ascoach.it/"; do
+          for url in \
+            "https://ascoach.onrender.com/health" \
+            "https://ascoach.it/health" \
+            "https://ascoach.onrender.com/" \
+            "https://ascoach.it/"; do
             echo "Ping $url"
             if curl \
               --fail \
