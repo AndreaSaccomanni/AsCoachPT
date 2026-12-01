@@ -1,0 +1,53 @@
+name: Keepalive Render
+
+# Il piano Free di Render spegne il servizio dopo 15 minuti senza traffico.
+# Questo workflow invia una richiesta reale ogni 5 minuti, così il servizio
+# resta sveglio e chi visita ascoach.it non incontra il cold start.
+#
+# GitHub può ritardare leggermente le esecuzioni programmate; 5 minuti lascia
+# margine rispetto alla soglia di 15 minuti di Render.
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: keepalive-render
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  ping:
+    name: Ping produzione
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+
+    steps:
+      - name: Sveglia ascoach.it
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          for url in "https://ascoach.onrender.com/" "https://ascoach.it/"; do
+            echo "Ping $url"
+            if curl \
+              --fail \
+              --silent \
+              --show-error \
+              --max-time 30 \
+              --retry 3 \
+              --retry-delay 5 \
+              --retry-all-errors \
+              --output /dev/null \
+              --write-out "HTTP %{http_code} in %{time_total}s\n" \
+              "$url"; then
+              echo "Servizio sveglio."
+              exit 0
+            fi
+            echo "::warning::Ping fallito per $url"
+          done
+
+          echo "::error::Nessun URL ha risposto."
+          exit 1
