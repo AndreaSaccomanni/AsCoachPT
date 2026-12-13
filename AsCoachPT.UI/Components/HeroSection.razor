@@ -1,17 +1,20 @@
 @inject IJSRuntime JS
 
 <header class="hero-section">
-    <picture class="hero-picture">
-        <source media="(max-width: 767.98px)" srcset="assets/images/sfondoHome-mobile.webp" />
-        <img class="hero-media"
-             src="assets/images/sfondoHome-1920.webp"
-             srcset="assets/images/sfondoHome-1280.webp 1280w, assets/images/sfondoHome-1920.webp 1920w"
-             sizes="100vw"
-             alt=""
-             aria-hidden="true"
-             fetchpriority="high"
-             decoding="async" />
-    </picture>
+    @if (MostraSfondo)
+    {
+        <picture class="hero-picture">
+            <source media="(max-width: 767.98px)" srcset="assets/images/sfondoHome-mobile.webp" />
+            <img class="hero-media"
+                 src="assets/images/sfondoHome-1920.webp"
+                 srcset="assets/images/sfondoHome-1280.webp 1280w, assets/images/sfondoHome-1920.webp 1920w"
+                 sizes="100vw"
+                 alt=""
+                 aria-hidden="true"
+                 fetchpriority="high"
+                 decoding="async" />
+        </picture>
+    }
 
     <div class="hero-content">
         <p class="hero-eyebrow">Personal Trainer · Chinesiologo Sportivo</p>
@@ -29,9 +32,20 @@
             <i class="fas fa-arrow-down"></i>
         </span>
     </div>
+
+    <div class="hero-meta" aria-hidden="true">
+        <span>Civitella del Lago · TR</span>
+        <span>Movimento · Forza · Equilibrio</span>
+    </div>
 </header>
 
 @code {
+    /// <summary>
+    /// La home mostra la scena 3D e non carica la vecchia fotografia di sfondo.
+    /// Le altre pagine che usano HeroSection mantenono l'immagine.
+    /// </summary>
+    [Parameter] public bool MostraSfondo { get; set; } = true;
+
     /// <summary>Scorre alla sezione successiva della home (servizi) senza usare eval.</summary>
     private Task Scorri() => JS.InvokeVoidAsync("asCoachScrollTo", "next-section").AsTask();
 }

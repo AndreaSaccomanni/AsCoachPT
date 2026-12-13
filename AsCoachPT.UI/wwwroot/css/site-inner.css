@@ -1,0 +1,842 @@
+/* ==========================================================================
+   AsCoachPT — interno del sito
+   La home 3D resta la scena buia di riferimento; le altre pagine ne
+   riprendono la notte, la luce lime e la superficie, senza animazione.
+   Caricato dopo site.css e home-3d.css: non tocca la home.
+   ========================================================================== */
+
+body:not(.home-3d-active) {
+  --inner-night: #06100b;
+  --inner-surface: #0b1710;
+  --inner-surface-deep: #07120c;
+  --inner-ink: #f4f1e5;
+  --inner-muted: rgba(244, 241, 229, 0.68);
+  --inner-faint: rgba(244, 241, 229, 0.54);
+  --inner-lime: #d9f58f;
+  --inner-lime-hover: #e7ffab;
+  --inner-sage: #8fa94a;
+  --inner-line: rgba(244, 241, 229, 0.13);
+  --inner-line-soft: rgba(244, 241, 229, 0.08);
+  background:
+    radial-gradient(ellipse 90% 55% at 84% -8%, rgba(217, 245, 143, 0.13), transparent 62%),
+    radial-gradient(ellipse 58% 44% at 6% 12%, rgba(143, 169, 74, 0.09), transparent 58%),
+    linear-gradient(150deg, #06100b 0%, #0b1710 48%, #07120c 100%);
+  color: var(--inner-ink);
+}
+
+body:not(.home-3d-active) ::-webkit-scrollbar {
+  width: 10px;
+}
+
+body:not(.home-3d-active) ::-webkit-scrollbar-track {
+  background: #0b1710;
+}
+
+body:not(.home-3d-active) ::-webkit-scrollbar-thumb {
+  border: 2px solid #0b1710;
+  border-radius: var(--radius-pill);
+  background: rgba(217, 245, 143, 0.28);
+}
+
+body:not(.home-3d-active) ::selection {
+  background: var(--inner-lime);
+  color: #07110b;
+}
+
+/* --------------------------------- NAVBAR -------------------------------- */
+
+.navbar:not(.navbar-transparent) {
+  --nav-fg: rgba(244, 241, 229, 0.94);
+  border-bottom: 1px solid var(--inner-line);
+  background: rgba(7, 19, 12, 0.84) !important;
+  backdrop-filter: blur(18px) saturate(1.08);
+  -webkit-backdrop-filter: blur(18px) saturate(1.08);
+}
+
+.navbar:not(.navbar-transparent).is-scrolled {
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+}
+
+.navbar:not(.navbar-transparent) .navbar-brand-text,
+.navbar:not(.navbar-transparent) .nav-link {
+  color: var(--nav-fg);
+}
+
+.navbar:not(.navbar-transparent) .nav-link:hover,
+.navbar:not(.navbar-transparent) .nav-link:focus-visible,
+.navbar:not(.navbar-transparent) .nav-link.is-current {
+  color: var(--inner-lime);
+}
+
+.navbar:not(.navbar-transparent) .navbar-toggler-icon {
+  background-image: url("data:image/svg+xml;charset=UTF8,%3Csvg viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke='rgba(244,241,229,0.9)' stroke-width='1.6' stroke-linecap='round' d='M4 8h22M4 15h22M4 22h22'/%3E%3C/svg%3E") !important;
+}
+
+.navbar:not(.navbar-transparent) .navbar-user {
+  border-color: rgba(217, 245, 143, 0.3);
+  background: rgba(217, 245, 143, 0.08);
+  color: var(--inner-ink);
+}
+
+.navbar:not(.navbar-transparent) .navbar-user:hover,
+.navbar:not(.navbar-transparent) .navbar-user:focus-visible {
+  border-color: var(--inner-lime);
+  background: rgba(217, 245, 143, 0.14);
+  color: var(--inner-lime);
+}
+
+.navbar:not(.navbar-transparent) .navbar-toggler[aria-expanded="true"] {
+  background-color: rgba(244, 241, 229, 0.12);
+}
+
+/* Il rosso di Bootstrap è troppo cupo sulla notte: il logout resta un'azione
+   secondaria, ma leggibile. */
+.navbar .nav-link.text-danger {
+  color: #f0a69b !important;
+}
+
+.navbar .nav-link.text-danger:hover,
+.navbar .nav-link.text-danger:focus-visible {
+  color: #ffd7d1 !important;
+}
+
+/* --------------------------------- FOOTER -------------------------------- */
+
+body:not(.home-3d-active) .site-footer {
+  border-top-color: var(--inner-line);
+  background: var(--inner-surface-deep);
+  color: var(--inner-ink);
+}
+
+body:not(.home-3d-active) .site-footer .footer-logo {
+  opacity: 0.94;
+}
+
+body:not(.home-3d-active) .site-footer :is(.footer-claim, .footer-link, .footer-note, .footer-bottom) {
+  color: var(--inner-muted);
+}
+
+body:not(.home-3d-active) .site-footer .footer-title {
+  color: var(--inner-lime);
+}
+
+body:not(.home-3d-active) .site-footer :is(.contact-icon, .footer-social) {
+  color: var(--inner-sage);
+}
+
+body:not(.home-3d-active) .site-footer .footer-social {
+  border-color: rgba(244, 241, 229, 0.2);
+}
+
+body:not(.home-3d-active) .site-footer .footer-social:hover,
+body:not(.home-3d-active) .site-footer .footer-social:focus-visible {
+  border-color: var(--inner-lime);
+  background: rgba(217, 245, 143, 0.1);
+  color: var(--inner-lime);
+}
+
+body:not(.home-3d-active) .site-footer .footer-link:hover,
+body:not(.home-3d-active) .site-footer .footer-link:focus-visible {
+  color: var(--inner-lime);
+}
+
+body:not(.home-3d-active) .site-footer .footer-bottom {
+  border-top-color: var(--inner-line);
+}
+
+/* ------------------------------- PAGINE INTERNE -------------------------- */
+
+body:not(.home-3d-active) .content {
+  color: var(--inner-ink);
+}
+
+body:not(.home-3d-active) .content :is(h1, h2, h3, h4, h5, h6),
+body:not(.home-3d-active) .content .mud-typography {
+  color: var(--inner-ink);
+}
+
+body:not(.home-3d-active) .content .section-eyebrow {
+  color: var(--inner-lime);
+}
+
+body:not(.home-3d-active) .content .page-head .section-title {
+  text-shadow: 0 14px 44px rgba(0, 0, 0, 0.34);
+}
+
+body:not(.home-3d-active) .content :is(.section-sub, .text-muted) {
+  color: var(--inner-muted) !important;
+}
+
+body:not(.home-3d-active) .content strong {
+  color: var(--inner-ink);
+}
+
+body:not(.home-3d-active) .content .text-danger {
+  color: #f0a69b !important;
+}
+
+body:not(.home-3d-active) .content a:not(.btn):not(.mud-button-root):not(.address-link):not(.footer-link) {
+  color: var(--inner-lime);
+}
+
+body:not(.home-3d-active) .content .footer-link {
+  color: var(--inner-muted);
+}
+
+body:not(.home-3d-active) .content .footer-link:hover,
+body:not(.home-3d-active) .content .footer-link:focus-visible {
+  color: var(--inner-lime);
+}
+
+body:not(.home-3d-active) .content > p {
+  color: var(--inner-muted);
+}
+
+body:not(.home-3d-active) .content code {
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  background: rgba(244, 241, 229, 0.08);
+  color: var(--inner-lime);
+}
+
+/* ------------------------------- INDIRIZZI ------------------------------- */
+
+body:not(.home-3d-active) .content .address-card {
+  background: var(--inner-surface);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.34);
+}
+
+body:not(.home-3d-active) .content .address-card:hover,
+body:not(.home-3d-active) .content .address-card:focus-within {
+  box-shadow: 0 32px 74px rgba(0, 0, 0, 0.44);
+}
+
+body:not(.home-3d-active) .content .address-details .address-eyebrow {
+  color: var(--inner-lime);
+  font-size: 0.7rem;
+}
+
+body:not(.home-3d-active) .content .address-details h2 {
+  color: var(--inner-ink);
+}
+
+body:not(.home-3d-active) .content .address-details p {
+  color: var(--inner-muted);
+}
+
+body:not(.home-3d-active) .content .address-days {
+  color: var(--inner-ink) !important;
+}
+
+body:not(.home-3d-active) .content .address-link {
+  border-color: rgba(244, 241, 229, 0.18);
+  background: rgba(244, 241, 229, 0.03);
+  color: var(--inner-lime);
+}
+
+body:not(.home-3d-active) .content .address-link:hover,
+body:not(.home-3d-active) .content .address-link:focus-visible {
+  border-color: rgba(217, 245, 143, 0.55);
+  background: rgba(217, 245, 143, 0.1);
+}
+
+body:not(.home-3d-active) .content .address-map {
+  border-top-color: var(--inner-line);
+  background: var(--inner-surface);
+}
+
+/* -------------------------------- AUTH ---------------------------------- */
+
+body:not(.home-3d-active) .content .auth-panel {
+  background: var(--inner-surface);
+  color: var(--inner-ink);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+}
+
+body:not(.home-3d-active) .content .auth-panel::before {
+  background: var(--inner-lime);
+}
+
+body:not(.home-3d-active) .content .auth-panel h2 {
+  color: var(--inner-ink);
+}
+
+body:not(.home-3d-active) .content .auth-panel .btn-outline-dark {
+  border-color: rgba(244, 241, 229, 0.22);
+  color: var(--inner-ink);
+}
+
+body:not(.home-3d-active) .content .auth-panel .btn-outline-dark:hover,
+body:not(.home-3d-active) .content .auth-panel .btn-outline-dark:focus-visible {
+  border-color: var(--inner-lime);
+  background: rgba(217, 245, 143, 0.1);
+  color: var(--inner-lime);
+}
+
+body:not(.home-3d-active) .content .form-control {
+  border-color: rgba(244, 241, 229, 0.14);
+  background: rgba(244, 241, 229, 0.055);
+  color: var(--inner-ink);
+}
+
+body:not(.home-3d-active) .content .form-control::placeholder {
+  color: var(--inner-faint);
+}
+
+body:not(.home-3d-active) .content .campo-flottante > .form-control:hover {
+  background: rgba(244, 241, 229, 0.085);
+}
+
+body:not(.home-3d-active) .content .campo-flottante > .form-control:focus {
+  background: rgba(6, 16, 11, 0.55);
+}
+
+body:not(.home-3d-active) .content .form-control:focus {
+  border-color: var(--inner-lime);
+  background: rgba(6, 16, 11, 0.55);
+  color: var(--inner-ink);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.24);
+}
+
+body:not(.home-3d-active) .content .campo-flottante > .campo-etichetta {
+  color: var(--inner-muted);
+}
+
+body:not(.home-3d-active) .content .campo-flottante > .form-control:focus + .campo-etichetta,
+body:not(.home-3d-active) .content .campo-flottante > .form-control:not(:placeholder-shown) + .campo-etichetta {
+  background: var(--inner-surface);
+}
+
+body:not(.home-3d-active) .content .campo-flottante > .form-control:focus + .campo-etichetta {
+  color: var(--inner-lime);
+}
+
+/* Alert classici (login, registrazione, form contatti) */
+body:not(.home-3d-active) .content .alert {
+  border-color: var(--inner-line);
+  background: rgba(244, 241, 229, 0.06);
+  color: var(--inner-ink);
+}
+
+body:not(.home-3d-active) .content .alert-success {
+  border-color: rgba(143, 169, 74, 0.44);
+  background: rgba(143, 169, 74, 0.16);
+  color: #e5f6bc;
+}
+
+body:not(.home-3d-active) .content .alert-danger {
+  border-color: rgba(240, 166, 155, 0.38);
+  background: rgba(160, 83, 72, 0.18);
+  color: #ffd7d1;
+}
+
+body:not(.home-3d-active) .content .alert-session {
+  border-color: rgba(217, 245, 143, 0.3);
+  background: rgba(217, 245, 143, 0.11);
+  color: var(--inner-lime);
+}
+
+/* ------------------------------ FORM CONTATTI ---------------------------- */
+
+body:not(.home-3d-active) .content > .container .form-card {
+  background: var(--inner-surface);
+  color: var(--inner-ink);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.38);
+}
+
+body:not(.home-3d-active) .content > .container .form-note {
+  color: var(--inner-muted);
+}
+
+body:not(.home-3d-active) .content .btn-contatti.mud-button-filled {
+  background-color: var(--inner-lime) !important;
+  color: #07110b !important;
+}
+
+body:not(.home-3d-active) .content .btn-contatti.mud-button-filled .mud-button-label {
+  color: #07110b !important;
+}
+
+body:not(.home-3d-active) .content .btn-contatti.mud-button-filled:hover,
+body:not(.home-3d-active) .content .btn-contatti.mud-button-filled:focus-visible {
+  background-color: var(--inner-lime-hover) !important;
+}
+
+/* --------------------------------- MUD ----------------------------------- */
+
+body:not(.home-3d-active) .content .mud-input.mud-input-outlined {
+  background: rgba(244, 241, 229, 0.055);
+  color: var(--inner-ink);
+}
+
+body:not(.home-3d-active) .content .mud-input.mud-input-outlined:hover {
+  background: rgba(244, 241, 229, 0.085);
+}
+
+body:not(.home-3d-active) .content .mud-input.mud-input-outlined:focus-within {
+  background: rgba(6, 16, 11, 0.55);
+}
+
+body:not(.home-3d-active) .content .mud-input.mud-input-outlined .mud-input-outlined-border {
+  border-color: rgba(244, 241, 229, 0.16) !important;
+}
+
+body:not(.home-3d-active) .content .mud-input.mud-input-outlined:focus-within .mud-input-outlined-border {
+  border-color: var(--inner-lime) !important;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.2);
+}
+
+body:not(.home-3d-active) .content .mud-input.mud-input-outlined.mud-input-error .mud-input-outlined-border,
+body:not(.home-3d-active) .content .mud-input-error .mud-input.mud-input-outlined .mud-input-outlined-border {
+  border-color: #f0a69b !important;
+}
+
+body:not(.home-3d-active) .content .mud-input,
+body:not(.home-3d-active) .content .mud-input input,
+body:not(.home-3d-active) .content .mud-input textarea,
+body:not(.home-3d-active) .content .mud-input .mud-input-slot {
+  color: var(--inner-ink) !important;
+  caret-color: var(--inner-lime);
+}
+
+body:not(.home-3d-active) .content .mud-input-label {
+  color: var(--inner-muted) !important;
+}
+
+body:not(.home-3d-active) .content .mud-input-control:focus-within .mud-input-label {
+  color: var(--inner-lime) !important;
+}
+
+body:not(.home-3d-active) .content .mud-input-helper-text {
+  color: var(--inner-muted) !important;
+}
+
+body:not(.home-3d-active) .content .mud-input-error .mud-input-helper-text {
+  color: #f0a69b !important;
+}
+
+body:not(.home-3d-active) .content .mud-input-adornment,
+body:not(.home-3d-active) .content .mud-input-adornment .mud-icon-root {
+  color: var(--inner-muted) !important;
+}
+
+body:not(.home-3d-active) .content .mud-button-text {
+  color: var(--inner-lime) !important;
+}
+
+body:not(.home-3d-active) .content .mud-button-outlined {
+  border-color: rgba(244, 241, 229, 0.24) !important;
+  color: var(--inner-lime) !important;
+}
+
+body:not(.home-3d-active) .content .mud-button-outlined .mud-button-label {
+  color: inherit !important;
+}
+
+/* L'oliva della palette con testo bianco resta sotto il rapporto 4.5:1.
+   Questa variante più profonda conserva il colore ma rende leggibile
+   l'etichetta dei pulsanti Mud pieni (prenota, aggiungi utente). */
+body:not(.home-3d-active) .content .mud-button-filled-primary {
+  background-color: #4f6b1d !important;
+  color: #ffffff !important;
+}
+
+body:not(.home-3d-active) .content .mud-button-filled-primary:hover,
+body:not(.home-3d-active) .content .mud-button-filled-primary:focus-visible {
+  background-color: #5b7a22 !important;
+}
+
+body:not(.home-3d-active) .content .mud-alert {
+  border: 1px solid var(--inner-line);
+  background-color: rgba(244, 241, 229, 0.06) !important;
+  color: var(--inner-ink) !important;
+}
+
+body:not(.home-3d-active) .content .mud-alert .mud-alert-message {
+  color: var(--inner-ink) !important;
+}
+
+body:not(.home-3d-active) .content .mud-alert .mud-alert-icon {
+  color: var(--inner-lime) !important;
+}
+
+body:not(.home-3d-active) .content .mud-alert.mud-alert-severity-error {
+  border-color: rgba(240, 166, 155, 0.34);
+  background-color: rgba(160, 83, 72, 0.16) !important;
+}
+
+body:not(.home-3d-active) .content .mud-alert.mud-alert-severity-error .mud-alert-icon {
+  color: #f0a69b !important;
+}
+
+body:not(.home-3d-active) .content .mud-alert.mud-alert-severity-warning {
+  border-color: rgba(226, 193, 133, 0.34);
+  background-color: rgba(226, 193, 133, 0.12) !important;
+}
+
+body:not(.home-3d-active) .content .mud-alert.mud-alert-severity-warning .mud-alert-icon {
+  color: #e2c185 !important;
+}
+
+body:not(.home-3d-active) .content .mud-alert.mud-alert-severity-success {
+  border-color: rgba(143, 169, 74, 0.42);
+  background-color: rgba(143, 169, 74, 0.14) !important;
+}
+
+body:not(.home-3d-active) .content .mud-alert.mud-alert-severity-success .mud-alert-icon {
+  color: var(--inner-lime) !important;
+}
+
+/* Tabelle di prenotazioni e utenti */
+body:not(.home-3d-active) .content .mud-table {
+  border: 0;
+  background: var(--inner-surface);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.32);
+}
+
+body:not(.home-3d-active) .content .mud-table-head .mud-table-cell {
+  border-bottom-color: var(--inner-line);
+  background: rgba(244, 241, 229, 0.055);
+  color: var(--inner-lime);
+}
+
+body:not(.home-3d-active) .content .mud-table-body .mud-table-cell {
+  border-bottom-color: var(--inner-line-soft);
+  color: var(--inner-ink);
+}
+
+body:not(.home-3d-active) .content .mud-table-body .mud-table-row:last-child .mud-table-cell {
+  border-bottom: 0;
+}
+
+body:not(.home-3d-active) .content .mud-table-hover .mud-table-body .mud-table-row:hover {
+  background: rgba(217, 245, 143, 0.07);
+}
+
+body:not(.home-3d-active) .content .mud-table-striped .mud-table-body .mud-table-row:nth-child(odd) {
+  background: rgba(244, 241, 229, 0.025);
+}
+
+body:not(.home-3d-active) .content .mud-table .mud-icon-root,
+body:not(.home-3d-active) .content .mud-table .mud-table-sort-label-icon {
+  color: var(--inner-muted);
+}
+
+body:not(.home-3d-active) .content .mud-table-pagination {
+  border-top-color: var(--inner-line);
+}
+
+body:not(.home-3d-active) .content .mud-table-cell::before {
+  color: var(--inner-muted);
+}
+
+/* Badge di stato nelle tabelle di gestione */
+body:not(.home-3d-active) .content .stato-studio.attivo {
+  border: 1px solid rgba(217, 245, 143, 0.24);
+  background: rgba(217, 245, 143, 0.12);
+  color: var(--inner-lime);
+}
+
+body:not(.home-3d-active) .content .stato-studio.disabilitato {
+  border: 1px solid var(--inner-line);
+  background: rgba(244, 241, 229, 0.06);
+  color: rgba(244, 241, 229, 0.8);
+}
+
+/* Notifiche delle prenotazioni */
+body:not(.home-3d-active) .content .notifiche-prenotazioni {
+  border-color: rgba(217, 245, 143, 0.24);
+  background: rgba(217, 245, 143, 0.07);
+}
+
+body:not(.home-3d-active) .content .notifiche-prenotazioni li {
+  color: var(--inner-ink);
+}
+
+body:not(.home-3d-active) .content .notifiche-prenotazioni small {
+  color: var(--inner-muted);
+}
+
+/* ------------------------------- SERVIZI --------------------------------- */
+
+body:not(.home-3d-active) .content > .container-fluid .section-title {
+  color: var(--inner-ink);
+  text-shadow: 0 14px 42px rgba(0, 0, 0, 0.3);
+}
+
+body:not(.home-3d-active) .content > .container-fluid .section-sub {
+  color: var(--inner-muted);
+}
+
+body:not(.home-3d-active) .content > .container-fluid .service-list {
+  border-top-color: var(--inner-line);
+}
+
+body:not(.home-3d-active) .content > .container-fluid .service-row {
+  border-bottom-color: var(--inner-line);
+}
+
+body:not(.home-3d-active) .content > .container-fluid .service-row:hover,
+body:not(.home-3d-active) .content > .container-fluid .service-row:focus-within,
+body:not(.home-3d-active) .content > .container-fluid .service-row.is-active {
+  background: rgba(244, 241, 229, 0.045);
+}
+
+body:not(.home-3d-active) .content > .container-fluid .service-index {
+  color: var(--inner-lime);
+}
+
+body:not(.home-3d-active) .content > .container-fluid .service-title {
+  color: var(--inner-ink);
+  text-shadow: 0 1px 24px rgba(0, 0, 0, 0.24);
+}
+
+body:not(.home-3d-active) .content > .container-fluid .service-desc {
+  color: var(--inner-muted);
+}
+
+body:not(.home-3d-active) .content > .container-fluid .service-link {
+  color: var(--inner-lime);
+}
+
+body:not(.home-3d-active) .content > .container-fluid .service-link:hover,
+body:not(.home-3d-active) .content > .container-fluid .service-link:focus-visible {
+  color: var(--inner-ink);
+}
+
+body:not(.home-3d-active) .content > .container-fluid .service-media {
+  border-color: rgba(244, 241, 229, 0.18);
+  background: rgba(244, 241, 229, 0.05);
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.32);
+}
+
+body:not(.home-3d-active) .content > .container-fluid .service-media img {
+  filter: saturate(0.82) brightness(0.88) contrast(1.04);
+}
+
+body:not(.home-3d-active) .content .dettagli-container {
+  border-color: var(--inner-line);
+  background: rgba(244, 241, 229, 0.045);
+}
+
+body:not(.home-3d-active) .content .dettagli-container h3 {
+  color: var(--inner-ink);
+}
+
+body:not(.home-3d-active) .content .dettagli-container li {
+  color: var(--inner-muted);
+}
+
+body:not(.home-3d-active) .content .dettagli-container strong {
+  color: var(--inner-ink);
+}
+
+/* ------------------------------- CHI SONO -------------------------------- */
+
+body:not(.home-3d-active) .content > .chi-sono-container :is(.chiSono, .bio-block-title, .study-title, .exp-role, .foto-caption span) {
+  color: var(--inner-ink);
+}
+
+body:not(.home-3d-active) .content > .chi-sono-container :is(.presentazione, .presentazione-seconda, .study-meta, .exp-where, .foto-caption) {
+  color: var(--inner-muted);
+}
+
+body:not(.home-3d-active) .content > .chi-sono-container .presentazione strong {
+  color: var(--inner-ink);
+}
+
+body:not(.home-3d-active) .content > .chi-sono-container .foto-profilo {
+  border-color: rgba(244, 241, 229, 0.18);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.42);
+}
+
+body:not(.home-3d-active) .content > .chi-sono-container .foto-caption {
+  border-top-color: var(--inner-line);
+}
+
+body:not(.home-3d-active) .content > .chi-sono-container .chi-sono-tags li {
+  border-color: rgba(217, 245, 143, 0.24);
+  background: rgba(244, 241, 229, 0.055);
+  color: var(--inner-ink);
+}
+
+body:not(.home-3d-active) .content > .chi-sono-container .chi-sono-tags li:hover {
+  border-color: rgba(217, 245, 143, 0.55);
+  background: rgba(217, 245, 143, 0.12);
+}
+
+body:not(.home-3d-active) .content > .chi-sono-container .bio-block-head {
+  border-bottom-color: var(--inner-line);
+}
+
+body:not(.home-3d-active) .content > .chi-sono-container .study-steps li {
+  border-top-color: rgba(143, 169, 74, 0.65);
+}
+
+body:not(.home-3d-active) .content > .chi-sono-container .study-index {
+  color: var(--inner-lime);
+}
+
+body:not(.home-3d-active) .content > .chi-sono-container .exp-grid li {
+  border-top-color: var(--inner-line);
+}
+
+/* -------------------------------- WHATSAPP -------------------------------- */
+
+body:not(.home-3d-active) .whatsapp {
+  border-color: var(--inner-line);
+  background: rgba(11, 23, 16, 0.86);
+  color: var(--inner-lime);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+}
+
+body:not(.home-3d-active) .whatsapp:hover,
+body:not(.home-3d-active) .whatsapp:focus-visible {
+  color: var(--inner-lime-hover);
+}
+
+body:not(.home-3d-active) .whatsapp:focus-visible {
+  outline-color: var(--inner-lime);
+}
+
+/* ---------------------------- OVERLAY MUD -------------------------------- */
+
+/* Il calendario e le tendine sono overlay: con la palette scura di MudBlazor
+   restano notte anche quando si staccano dalla pagina. */
+.mud-popover:has(.mud-picker-container),
+.mud-popover .mud-picker-container,
+.mud-picker-paper,
+.mud-picker-inline-paper {
+  background-color: var(--inner-surface) !important;
+  color: var(--inner-ink) !important;
+}
+
+.mud-picker .mud-picker-toolbar {
+  background: var(--inner-surface) !important;
+  color: var(--inner-ink) !important;
+}
+
+.mud-picker-calendar-header {
+  background: rgba(244, 241, 229, 0.055) !important;
+}
+
+.mud-picker .mud-picker-toolbar .mud-typography,
+.mud-picker .mud-picker-toolbar button {
+  color: var(--inner-ink) !important;
+}
+
+.mud-picker-calendar-header .mud-icon-root,
+.mud-picker-calendar-header .mud-button-root {
+  color: var(--inner-ink) !important;
+}
+
+.mud-picker-calendar-day {
+  color: var(--inner-ink);
+}
+
+.mud-picker-calendar-day:hover {
+  background: rgba(217, 245, 143, 0.1);
+}
+
+.mud-picker-calendar-day.mud-current {
+  border-color: var(--inner-lime) !important;
+  color: var(--inner-lime) !important;
+}
+
+.mud-picker-calendar-day.mud-selected {
+  background: var(--inner-lime) !important;
+  color: #07110b !important;
+}
+
+.mud-picker-calendar-day.giorno-ricevimento,
+.mud-picker-calendar-day .giorno-ricevimento {
+  color: var(--inner-lime) !important;
+}
+
+.mud-picker-calendar-day.giorno-ricevimento::after,
+.mud-picker-calendar-day .giorno-ricevimento::after {
+  background: var(--inner-lime);
+}
+
+.mud-picker-calendar-day.mud-disabled {
+  color: var(--inner-faint) !important;
+}
+
+.mud-picker .mud-input-adornment .mud-icon-button {
+  color: var(--inner-muted) !important;
+}
+
+.mud-picker .mud-input-adornment .mud-icon-button:hover,
+.mud-picker .mud-input-adornment .mud-icon-button:focus-visible {
+  background: rgba(217, 245, 143, 0.12) !important;
+  color: var(--inner-lime) !important;
+}
+
+/* Il dialogo Mud è un foglio notte sopra la pagina. */
+.mud-dialog {
+  border: 1px solid var(--inner-line) !important;
+  background: var(--inner-surface) !important;
+  color: var(--inner-ink) !important;
+  box-shadow: 0 34px 80px rgba(0, 0, 0, 0.55) !important;
+}
+
+.mud-dialog :is(.mud-dialog-title, .mud-dialog-content, .mud-typography) {
+  color: var(--inner-ink) !important;
+}
+
+.mud-dialog .mud-dialog-actions .mud-button-text {
+  color: var(--inner-lime) !important;
+}
+
+.mud-dialog .mud-input.mud-input-outlined {
+  background: rgba(244, 241, 229, 0.055);
+  color: var(--inner-ink);
+}
+
+.mud-dialog .mud-input.mud-input-outlined:hover {
+  background: rgba(244, 241, 229, 0.085);
+}
+
+.mud-dialog .mud-input.mud-input-outlined:focus-within {
+  background: rgba(6, 16, 11, 0.55);
+}
+
+.mud-dialog .mud-input.mud-input-outlined .mud-input-outlined-border {
+  border-color: rgba(244, 241, 229, 0.16) !important;
+}
+
+.mud-dialog .mud-input.mud-input-outlined:focus-within .mud-input-outlined-border {
+  border-color: var(--inner-lime) !important;
+}
+
+.mud-dialog .mud-input,
+.mud-dialog .mud-input input,
+.mud-dialog .mud-input textarea,
+.mud-dialog .mud-input .mud-input-slot {
+  color: var(--inner-ink) !important;
+  caret-color: var(--inner-lime);
+}
+
+.mud-dialog .mud-input-label {
+  color: var(--inner-muted) !important;
+}
+
+.mud-dialog .mud-input-control:focus-within .mud-input-label {
+  color: var(--inner-lime) !important;
+}
+
+.mud-dialog .mud-input-helper-text {
+  color: var(--inner-muted) !important;
+}
+
+.mud-dialog .mud-alert {
+  border: 1px solid var(--inner-line);
+  background-color: rgba(244, 241, 229, 0.06) !important;
+  color: var(--inner-ink) !important;
+}
+
+.mud-dialog .mud-alert .mud-alert-message {
+  color: var(--inner-ink) !important;
+}

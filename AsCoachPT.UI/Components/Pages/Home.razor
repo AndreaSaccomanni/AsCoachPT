@@ -1,7 +1,11 @@
 ﻿@page "/"
 
-<div class="home-container px-0">
-    <HeroSection />
+<div class="home-container home-3d px-0" id="home-3d">
+    <div class="webgl-stage" aria-hidden="true">
+        <canvas id="home-3d-canvas"></canvas>
+    </div>
+
+    <HeroSection MostraSfondo="false" />
 
     <section id="next-section" class="services-section">
         <ServiceSection DettagliInModale="true" />
@@ -46,6 +50,6 @@
             </div>
         </div>
     </section>
-
-    <WhatsappIcon />
 </div>
+
+<WhatsappIcon />

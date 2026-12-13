@@ -110,8 +110,8 @@
                 navbar.classList.toggle("is-scrolled", window.scrollY > 24);
             }
 
-            // Sul telefono il pulsante WhatsApp non deve coprire i campi del
-            // form quando la sezione contatti è già sotto gli occhi.
+            // Quando la sezione contatti è in vista il pulsante WhatsApp non
+            // deve coprire i campi del form.
             const contatti = document.querySelector(".contatti-section");
             const contattiVisibili = !!contatti &&
                 contatti.getBoundingClientRect().top < window.innerHeight * 0.72 &&
@@ -185,6 +185,12 @@ window.asCoachScrollTo = function (id) {
         top = rettangolo.top + window.scrollY - offset;
     }
 
+    const lenis = window.__asCoachLenis;
+    if (lenis && typeof lenis.scrollTo === "function") {
+        lenis.scrollTo(Math.max(0, top), { duration: 1.1 });
+        return;
+    }
+
     window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
 };
 
@@ -196,10 +202,16 @@ window.asCoachModal = function (apri) {
     if (apri) {
         window.__asCoachFuocoPrecedente = document.activeElement;
         radice.style.overflow = "hidden";
+        if (window.__asCoachLenis) {
+            window.__asCoachLenis.stop();
+        }
         return;
     }
 
     radice.style.overflow = "";
+    if (window.__asCoachLenis) {
+        window.__asCoachLenis.start();
+    }
 
     const precedente = window.__asCoachFuocoPrecedente;
     window.__asCoachFuocoPrecedente = null;
