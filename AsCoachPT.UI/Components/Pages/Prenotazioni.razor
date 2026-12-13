@@ -82,13 +82,24 @@
         </TitleContent>
         <DialogContent>
             <div class="dialog-form">
-            @if (giorniRicevimento.Count > 0 && giorniRicevimento.Count < GiorniStudio.Settimana.Length)
+            @if (GiorniCalendario.Any() && !tuttiIGiorniDisponibili)
             {
                 <MudAlert Severity="Severity.Info" Class="mb-4">
-                    Sono selezionabili solo i giorni di ricevimento: <strong>@string.Join(", ", nomiGiorniStudio)</strong>.
+                    Sono selezionabili solo i giorni di ricevimento: <strong>@NomiGiorniCalendario</strong>.
                 </MudAlert>
             }
 
+            <MudSelect T="long" Label="Indirizzo" Value="indirizzoModifica"
+                       ValueChanged="OnIndirizzoModificaChanged" ReadOnly="@soloUnIndirizzo" Class="mb-4">
+                @foreach (var indirizzo in indirizzi)
+                {
+                    <MudSelectItem T="long" Value="@indirizzo.Id">@indirizzo.NomeStudio - @indirizzo.IndirizzoCompleto</MudSelectItem>
+                }
+            </MudSelect>
+            @if (indirizzi.Count == 0)
+            {
+                <MudText Typo="Typo.caption" Class="mb-4">Nessuno studio attivo disponibile.</MudText>
+            }
             <MudDatePicker Editable="true"
                            Date="dataModifica"
                            DateChanged="OnDataModificaChanged"
@@ -107,16 +118,6 @@
                     <MudSelectItem T="long" Value="@servizio.Id">@servizio.NomeServizio</MudSelectItem>
                 }
             </MudSelect>
-            <MudSelect T="long" Label="Indirizzo" @bind-Value="indirizzoModifica" Class="mb-4">
-                @foreach (var indirizzo in indirizziModifica)
-                {
-                    <MudSelectItem T="long" Value="@indirizzo.Id">@indirizzo.NomeStudio - @indirizzo.IndirizzoCompleto</MudSelectItem>
-                }
-            </MudSelect>
-            @if (indirizziModifica.Count == 0)
-            {
-                <MudText Typo="Typo.caption" Class="mb-4">Nessuno studio riceve nel giorno selezionato.</MudText>
-            }
             <MudTextField T="string" Label="Note" @bind-Value="noteModifica" Lines="3" Variant="Variant.Outlined" />
             @if (!string.IsNullOrWhiteSpace(erroreModifica))
             {
@@ -155,17 +156,37 @@
     // Servizi disponibili nel dialogo, caricati alla prima apertura.
     private List<Servizio> servizi = new();
 
-    // Tutti gli studi, filtrati per giorno dentro il dialogo.
+    // Tutti gli studi attivi disponibili nel dialogo.
     private List<Indirizzo> indirizzi = new();
-
-    // Studi aperti nella data scelta nel dialogo.
-    private List<Indirizzo> indirizziModifica = new();
-
-    // Nomi italiani dei giorni di ricevimento, per il messaggio del dialogo.
-    private readonly List<string> nomiGiorniStudio = new();
 
     // Giorni in cui almeno uno studio riceve.
     private HashSet<DayOfWeek> giorniRicevimento = new();
+
+    // Vero quando c'è un solo studio attivo: l'indirizzo non è modificabile.
+    private bool soloUnIndirizzo => indirizzi.Count == 1;
+
+    // Giorni abilitati nello studio scelto, altrimenti l'unione degli studi attivi.
+    private IEnumerable<DayOfWeek> GiorniCalendario
+    {
+        get
+        {
+            var studio = indirizzoModifica > 0
+                ? indirizzi.FirstOrDefault(i => i.Id == indirizzoModifica)
+                : null;
+
+            return studio is not null
+                ? GiorniStudio.DaStudi(new[] { studio }).OrderBy(g => (int)g)
+                : giorniRicevimento.OrderBy(g => (int)g);
+        }
+    }
+
+    // Nomi italiani dei giorni abilitati, per il messaggio del dialogo.
+    private string NomiGiorniCalendario =>
+        string.Join(", ", GiorniCalendario.Select(GiorniStudio.NomeItaliano));
+
+    // Vero quando lo studio scelto (o l'unione degli studi) riceve tutta la settimana.
+    private bool tuttiIGiorniDisponibili =>
+        GiorniCalendario.Count() >= GiorniStudio.Settimana.Length;
 
     // Prima data selezionabile nel calendario.
     private readonly DateTime dataMinima = DateTime.Today;
@@ -272,11 +293,6 @@
         servizi = await ServiziSvc.ElencaAsync();
         indirizzi = await IndirizziSvc.ElencaAsync();
         giorniRicevimento = GiorniStudio.DaStudi(indirizzi);
-        nomiGiorniStudio.Clear();
-        foreach (var giorno in giorniRicevimento.OrderBy(g => (int)g))
-        {
-            nomiGiorniStudio.Add(GiorniStudio.NomeItaliano(giorno));
-        }
 
         idInModifica = prenotazione.Id;
         dataModifica = prenotazione.DataOra.Date;
@@ -285,42 +301,96 @@
         indirizzoModifica = prenotazione.IndirizzoId;
         noteModifica = prenotazione.Note;
         erroreModifica = null;
-        AggiornaIndirizziModifica();
+        AggiornaIndirizzoModificaAutomatico();
         modaleAperta = true;
     }
 
     /// <summary>Aggiorna il calendario del dialogo quando cambia la data.</summary>
     private void OnDataModificaChanged(DateTime? data)
     {
-        dataModifica = data;
-        AggiornaIndirizziModifica();
-    }
+        erroreModifica = null;
 
-    /// <summary>Elenca solo gli studi che ricevono nel giorno scelto.</summary>
-    private void AggiornaIndirizziModifica()
-    {
-        if (dataModifica is null)
+        if (data is not null && indirizzoModifica > 0 &&
+            indirizzi.FirstOrDefault(i => i.Id == indirizzoModifica) is { } studio &&
+            !GiorniStudio.StudioAperto(studio, data.Value.DayOfWeek))
         {
-            indirizziModifica = indirizzi.ToList();
+            dataModifica = null;
+            erroreModifica = "La data selezionata non è disponibile per lo studio scelto.";
             return;
         }
 
-        indirizziModifica = indirizzi
-            .Where(i => GiorniStudio.StudioAperto(i, dataModifica.Value.DayOfWeek))
-            .ToList();
-
-        if (indirizziModifica.All(i => i.Id != indirizzoModifica))
-        {
-            indirizzoModifica = 0;
-        }
+        dataModifica = data;
+        AggiornaIndirizzoModificaAutomatico();
     }
 
-    /// <summary>Giorni passati o senza ricevimento non sono selezionabili.</summary>
+    /// <summary>Se cambia lo studio, elimina una data che non gli appartiene.</summary>
+    private void OnIndirizzoModificaChanged(long value)
+    {
+        indirizzoModifica = value;
+
+        if (dataModifica is not null && value > 0 &&
+            indirizzi.FirstOrDefault(i => i.Id == value) is { } studio &&
+            !GiorniStudio.StudioAperto(studio, dataModifica.Value.DayOfWeek))
+        {
+            dataModifica = null;
+        }
+
+        erroreModifica = null;
+    }
+
+    /// <summary>
+    /// Se c'è un solo studio attivo lo seleziona subito; con più studi sceglie
+    /// automaticamente quello aperto nel giorno selezionato.
+    /// </summary>
+    private void AggiornaIndirizzoModificaAutomatico()
+    {
+        if (indirizzi.Count == 0)
+        {
+            indirizzoModifica = 0;
+            return;
+        }
+
+        if (indirizzi.Count == 1)
+        {
+            indirizzoModifica = indirizzi[0].Id;
+            if (dataModifica is not null && !IndirizzoAperto(indirizzoModifica, dataModifica.Value.DayOfWeek))
+            {
+                dataModifica = null;
+            }
+            return;
+        }
+
+        if (dataModifica is null ||
+            (indirizzoModifica > 0 && IndirizzoAperto(indirizzoModifica, dataModifica.Value.DayOfWeek)))
+        {
+            return;
+        }
+
+        var idonei = indirizzi
+            .Where(i => GiorniStudio.StudioAperto(i, dataModifica.Value.DayOfWeek))
+            .ToList();
+        indirizzoModifica = idonei.Count == 1 ? idonei[0].Id : 0;
+    }
+
+    /// <summary>Vero se lo studio scelto riceve in quel giorno.</summary>
+    private bool IndirizzoAperto(long id, DayOfWeek giorno) =>
+        indirizzi.FirstOrDefault(i => i.Id == id) is { } studio &&
+        GiorniStudio.StudioAperto(studio, giorno);
+
+    /// <summary>Giorni passati o non disponibili per lo studio scelto non sono selezionabili.</summary>
     private bool GiornoNonSelezionabile(DateTime data)
     {
         if (data.Date < dataMinima.Date)
         {
             return true;
+        }
+
+        var studio = indirizzoModifica > 0
+            ? indirizzi.FirstOrDefault(i => i.Id == indirizzoModifica)
+            : null;
+        if (studio is not null)
+        {
+            return !GiorniStudio.StudioAperto(studio, data.DayOfWeek);
         }
 
         return giorniRicevimento.Count == 0 || !giorniRicevimento.Contains(data.DayOfWeek);
@@ -332,9 +402,11 @@
     /// <summary>Salva data, servizio, studio e note modificate, poi ricarica la tabella.</summary>
     private async Task SalvaModificaAsync()
     {
-        if (dataModifica is null || oraModifica is null)
+        if (dataModifica is null || oraModifica is null || indirizzoModifica <= 0)
         {
-            erroreModifica = "Data e ora sono obbligatorie";
+            erroreModifica = indirizzoModifica <= 0
+                ? "Seleziona un indirizzo"
+                : "Data e ora sono obbligatorie";
             return;
         }
 
