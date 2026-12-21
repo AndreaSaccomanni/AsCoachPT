@@ -35,7 +35,9 @@
         @if (!GiorniCalendario.Any())
         {
             <MudAlert Severity="Severity.Warning" Class="mb-4">
-                Nessun giorno di ricevimento è configurato negli studi: contatta lo studio per fissare un appuntamento.
+                @(indirizzoSelezionato is not null
+                    ? "Questo studio riceve solo su appuntamento: non ci sono giorni prenotabili online."
+                    : "Nessun giorno di ricevimento è configurato negli studi: contatta lo studio per fissare un appuntamento.")
             </MudAlert>
         }
         else if (!tuttiIGiorniDisponibili)

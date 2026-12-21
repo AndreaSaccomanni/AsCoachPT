@@ -82,7 +82,13 @@
         </TitleContent>
         <DialogContent>
             <div class="dialog-form">
-            @if (GiorniCalendario.Any() && !tuttiIGiorniDisponibili)
+            @if (!GiorniCalendario.Any() && indirizzoModifica > 0)
+            {
+                <MudAlert Severity="Severity.Warning" Class="mb-4">
+                    Questo studio riceve solo su appuntamento: non ci sono giorni prenotabili online.
+                </MudAlert>
+            }
+            else if (GiorniCalendario.Any() && !tuttiIGiorniDisponibili)
             {
                 <MudAlert Severity="Severity.Info" Class="mb-4">
                     Sono selezionabili solo i giorni di ricevimento: <strong>@NomiGiorniCalendario</strong>.

@@ -13,11 +13,6 @@
         </MudButton>
     </div>
 
-    @if (!string.IsNullOrWhiteSpace(erroreGiorni))
-    {
-        <MudAlert Severity="Severity.Error" Class="mb-4">@erroreGiorni</MudAlert>
-    }
-
     @if (loading)
     {
         <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
@@ -66,7 +61,7 @@
                         @(riga.Indirizzo.Attivo ? "Attivo" : "Disabilitato")
                     </span>
                 </MudTd>
-                <MudTd DataLabel="Giorni">@(riga.Indirizzo.Giorni.Count > 0 ? string.Join(" - ", riga.Indirizzo.Giorni) : "Nessun giorno assegnato")</MudTd>
+                <MudTd DataLabel="Giorni">@(riga.Indirizzo.Giorni.Count > 0 ? string.Join(" - ", riga.Indirizzo.Giorni) : (riga.Indirizzo.Attivo ? "Solo su appuntamento" : "—"))</MudTd>
             </RowTemplate>
         </MudTable>
     }
@@ -162,6 +157,12 @@
                                          ValueChanged="@((bool v) => ToggleGiorno(giorno, v))" Color="Color.Primary" />
                         }
                     </div>
+                    @if (modale.Attivo)
+                    {
+                        <MudText Typo="Typo.caption" Class="d-block mt-2">
+                            Puoi salvare anche senza giorni: lo studio resta attivo e riceve solo su appuntamento.
+                        </MudText>
+                    }
                 </div>
 
                 <div class="dialog-address-map">
@@ -219,9 +220,6 @@
 
     // Errore mostrato dentro il dialogo.
     private string? erroreModale;
-
-    // Avviso mostrato sopra la tabella quando non ci sono giorni liberi.
-    private string? erroreGiorni;
 
     // Testo del dialogo di conferma eliminazione.
     private string testoConferma = string.Empty;
@@ -348,16 +346,9 @@
         }
     }
 
-    /// <summary>Verifica che resti un giorno libero, poi apre il dialogo vuoto.</summary>
+    /// <summary>Apre il dialogo vuoto: lo studio può essere salvato anche senza giorni.</summary>
     private void ApriAggiunta()
     {
-        if (giorniAssegnati.Count >= GiorniStudio.Settimana.Length)
-        {
-            erroreGiorni = "Non ci sono giorni liberi. Prima di aggiungere un nuovo indirizzo, rimuovi un giorno da uno degli indirizzi esistenti.";
-            return;
-        }
-
-        erroreGiorni = null;
         erroreModale = null;
         modale = new IndirizzoModale();
         luogoRisolto = null;

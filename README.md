@@ -204,6 +204,8 @@ Gli avvisi staff vengono inviati a `Mail:StaffNotificationRecipient`
 - Pagina pubblica con schede “mappa + dettagli” in stile Maddalena: griglia a 2 colonne,
   1 colonna su mobile, mappa caricata su richiesta.
 - Abilitazione/disabilitazione studio con liberazione dei giorni di ricevimento.
+- Uno studio può essere aggiunto e restare attivo anche senza giorni di ricevimento: è
+  indicato come “Solo su appuntamento” e non è prenotabile online.
 
 ---
 
