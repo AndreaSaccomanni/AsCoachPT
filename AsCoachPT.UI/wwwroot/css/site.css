@@ -2295,10 +2295,6 @@ html.js-reveal .service-row:nth-child(4) {
     height: 50px;
     font-size: 1.8rem;
   }
-
-  .footer-claim {
-    max-width: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2515,13 +2511,6 @@ html.js-reveal .service-row:nth-child(4) {
 .content > .container-fluid {
   padding-top: clamp(1.5rem, 4vw, 2.5rem);
   padding-bottom: clamp(2.5rem, 6vw, 4rem);
-}
-
-@media (max-width: 767.98px) {
-  /* Spazio per il pulsante WhatsApp sopra il copyright */
-  .footer-bottom {
-    padding-bottom: 2.75rem;
-  }
 }
 
 /* Giorni di ricevimento nel calendario di prenotazione */
@@ -3569,20 +3558,167 @@ html.js-reveal .service-row:nth-child(4) {
     flex: 1 1 100%;
   }
 
-  .footer-bottom {
-    flex-direction: column;
-    text-align: center;
-  }
-
-  .footer-legal-links {
-    justify-content: center;
-  }
-
   .address-map-placeholder {
     height: auto;
     min-height: 220px;
     padding: 1.1rem;
     align-items: flex-start;
+  }
+}
+
+/* ------------------------------ FOOTER MOBILE ---------------------------- */
+
+@media (max-width: 767.98px) {
+  .site-footer {
+    padding-top: 2.25rem;
+    text-align: center;
+  }
+
+  .site-footer > .container {
+    padding-right: max(1rem, env(safe-area-inset-right));
+    padding-left: max(1rem, env(safe-area-inset-left));
+  }
+
+  .site-footer .row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.65rem clamp(0.75rem, 4vw, 1.5rem);
+    margin: 0;
+  }
+
+  .site-footer .row > div {
+    width: auto;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .site-footer .row > div:nth-child(1),
+  .site-footer .row > div:nth-child(2) {
+    grid-column: 1 / -1;
+  }
+
+  .footer-brand {
+    display: inline-flex;
+    justify-content: center;
+    margin: 0;
+  }
+
+  .footer-claim {
+    max-width: 34ch;
+    margin: 0 auto;
+    font-size: 0.875rem;
+    line-height: 1.65;
+    text-wrap: balance;
+  }
+
+  .footer-title {
+    margin-bottom: 0.8rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+  }
+
+  .footer-row {
+    display: grid;
+    grid-template-columns: 1rem minmax(0, 1fr);
+    align-items: start;
+    gap: 0.55rem;
+    width: min(100%, 19rem);
+    margin: 0 auto 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-align: left;
+  }
+
+  .footer-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .footer-row .contact-icon {
+    margin-top: 0.25rem;
+  }
+
+  .footer-row .footer-link {
+    overflow-wrap: anywhere;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer-links li {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .footer-links .footer-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.25rem;
+    padding: 0 0.5rem;
+  }
+
+  .footer-socials {
+    justify-content: center;
+    gap: 0.45rem;
+  }
+
+  .footer-social {
+    width: clamp(2.5rem, 10.5vw, 2.75rem);
+    height: clamp(2.5rem, 10.5vw, 2.75rem);
+    font-size: 0.95rem;
+  }
+
+  .footer-note {
+    max-width: 17ch;
+    margin: 0.7rem auto 0;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    margin-top: 1.85rem;
+    padding-top: 1.15rem;
+    padding-bottom: 2.75rem;
+    font-size: 0.72rem;
+    text-align: center;
+  }
+
+  .footer-legal-meta,
+  .footer-legal-links {
+    justify-content: center;
+    gap: 0.35rem 1rem;
+    text-align: center;
+  }
+
+  .footer-legal-meta small {
+    line-height: 1.5;
+  }
+
+  .footer-legal-links {
+    gap: 0.2rem 1.15rem;
+  }
+
+  .footer-legal-links .footer-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2rem;
+    padding: 0 0.25rem;
   }
 }
 
