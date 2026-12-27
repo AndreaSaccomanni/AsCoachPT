@@ -861,14 +861,23 @@
         window.requestAnimationFrame(sync);
     }
 
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", scheduleSync, { once: true });
-    } else {
-        scheduleSync();
+    let osservazioneAvviata = false;
+
+    function avviaOsservazione() {
+        if (osservazioneAvviata) {
+            return;
+        }
+
+        osservazioneAvviata = true;
+        document.addEventListener("blazor:enhancedload", scheduleSync);
+        window.addEventListener("pageshow", scheduleSync);
+        new MutationObserver(scheduleSync).observe(document.body, { childList: true, subtree: true });
     }
 
-    document.addEventListener("blazor:enhancedload", scheduleSync);
-    window.addEventListener("pageshow", scheduleSync);
-
-    new MutationObserver(scheduleSync).observe(document.body, { childList: true, subtree: true });
+    // La home chiama questa funzione da OnAfterRenderAsync, quando Blazor ha
+    // già sostituito il DOM prerenderizzato con quello interattivo definitivo.
+    window.asCoachHome3dSync = function () {
+        avviaOsservazione();
+        scheduleSync();
+    };
 })();

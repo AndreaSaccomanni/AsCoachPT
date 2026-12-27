@@ -291,22 +291,6 @@ body.home-3d-active .navbar-transparent::before {
   color: var(--scene-ink);
 }
 
-.home-3d .hero-scroll {
-  position: absolute;
-  bottom: clamp(1.7rem, 4vh, 2.8rem);
-  left: 0;
-  width: 2.35rem;
-  height: 2.35rem;
-  margin: 0;
-  border-color: rgba(244, 241, 229, 0.30);
-  color: var(--scene-lime);
-}
-
-.home-3d .hero-scroll:hover {
-  border-color: var(--scene-lime);
-  background: rgba(217, 245, 143, 0.08);
-}
-
 .hero-meta {
   position: absolute;
   right: max(6.5rem, 8vw);
@@ -768,12 +752,6 @@ body.home-3d-active .site-footer .footer-bottom {
     flex: 1 1 100%;
     width: 100%;
     min-height: 48px;
-  }
-
-  .home-3d .hero-scroll {
-    bottom: 1.25rem;
-    width: 2.15rem;
-    height: 2.15rem;
   }
 
   .home-3d .hero-section::before {

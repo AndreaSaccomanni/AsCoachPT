@@ -14,6 +14,7 @@
             const follower = document.getElementById("cursorFollower");
             if (follower) {
                 follower.style.transform = "translate3d(" + ultimoX + "px," + ultimoY + "px,0) translate(-50%, -50%)";
+                follower.style.opacity = "1";
             }
             inCoda = false;
         }
@@ -76,6 +77,21 @@
 
         window.__asCoachRevealAttivo = true;
 
+        // Il router interattivo di Blazor non emette blazor:enhancedload:
+        // il cambio di percorso si rileva dalle mutazioni del DOM. La classe
+        // first-load si toglie alla prima navigazione interna, quando le
+        // animazioni d'ingresso possono ripartire senza essere un replay.
+        let percorsoCorrente = location.pathname;
+
+        function aggiornaPrimoCaricamento() {
+            if (location.pathname === percorsoCorrente) {
+                return;
+            }
+
+            percorsoCorrente = location.pathname;
+            document.documentElement.classList.remove("first-load");
+        }
+
         osservatoreReveal = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
                 if (entry.isIntersecting) {
@@ -88,10 +104,15 @@
         osservaReveal();
 
         // Blazor aggiunge o sostituisce nodi durante le navigazioni interne.
-        new MutationObserver(programmaOsservazione).observe(document.body, {
+        new MutationObserver(function () {
+            aggiornaPrimoCaricamento();
+            programmaOsservazione();
+        }).observe(document.body, {
             childList: true,
             subtree: true
         });
+
+        window.addEventListener("popstate", aggiornaPrimoCaricamento);
 
         // Dopo l'idratazione alcune parti possono essere riscritte da Blazor.
         setTimeout(programmaOsservazione, 400);
@@ -132,17 +153,38 @@
         programmaAggiornamento();
     }
 
+    let avviato = false;
+
     function boot() {
+        if (avviato) {
+            return;
+        }
+
+        avviato = true;
         initCursor();
         initReveal();
         initNavbarState();
     }
 
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", boot);
-    } else {
-        boot();
-    }
+    // Il prerender di Blazor viene sostituito quando parte il circuito
+    // interattivo: le migliorie partono solo sul DOM definitivo, una volta sola.
+    window.asCoachAppReady = function () {
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", boot, { once: true });
+        } else {
+            boot();
+        }
+    };
+
+    // La home chiama questo bridge da OnAfterRenderAsync: il modulo 3D può
+    // essere ancora in caricamento, quindi si attende che esponga il suo sync.
+    window.asCoachStartHome3d = function () {
+        if (typeof window.asCoachHome3dSync === "function") {
+            window.asCoachHome3dSync();
+        } else {
+            window.setTimeout(window.asCoachStartHome3d, 50);
+        }
+    };
 
     // Navigazione migliorata di Blazor: ricalcola subito gli elementi da osservare.
     document.addEventListener("blazor:enhancedload", programmaOsservazione);

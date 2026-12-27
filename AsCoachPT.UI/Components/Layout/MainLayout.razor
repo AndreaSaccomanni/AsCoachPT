@@ -1,4 +1,5 @@
-﻿@inherits LayoutComponentBase
+﻿@inject IJSRuntime JS
+@inherits LayoutComponentBase
 
 <MudThemeProvider Theme="Tema" IsDarkMode="true" ObserveSystemDarkModeChange="false" />
 <MudPopoverProvider />
@@ -18,6 +19,14 @@
 <div class="cursor-follower" id="cursorFollower"></div>
 
 @code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JS.InvokeVoidAsync("asCoachAppReady");
+        }
+    }
+
     /// <summary>
     /// Palette chiara e morbida in toni oliva e sabbia: solo configurazione
     /// visiva dei componenti MudBlazor, nessun comportamento.

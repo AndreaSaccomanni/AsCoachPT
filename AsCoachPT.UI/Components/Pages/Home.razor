@@ -1,4 +1,5 @@
 ﻿@page "/"
+@inject IJSRuntime JS
 
 <div class="home-container home-3d px-0" id="home-3d">
     <div class="webgl-stage" aria-hidden="true">
@@ -53,3 +54,13 @@
 </div>
 
 <WhatsappIcon />
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JS.InvokeVoidAsync("asCoachStartHome3d");
+        }
+    }
+}
