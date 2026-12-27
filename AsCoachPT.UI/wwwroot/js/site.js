@@ -301,6 +301,77 @@ window.asCoachIsMobile = function () {
 // ---------------------------------------------------------------------------
 (function () {
     const mappeSelettore = new Map();
+    const GOOGLE_MAPS_API_KEY = "AIzaSyBTbyMuRT3RIdWRocr2h1McvNLXpVzLJc4";
+    let googleMapsPromise = null;
+
+    function mappePronte() {
+        return !!(window.google && window.google.maps && window.google.maps.Map);
+    }
+
+    // Il percorso di Google Maps viene creato solo quando una funzione lo richiede
+    // (dialog indirizzi o ricerca luoghi): nessuna richiesta esterna al caricamento pagina.
+    function caricaGoogleMaps() {
+        if (mappePronte()) {
+            return Promise.resolve(true);
+        }
+        if (googleMapsPromise) {
+            return googleMapsPromise;
+        }
+
+        googleMapsPromise = new Promise((resolve) => {
+            let conclusa = false;
+            let tentativi = 0;
+            let timer = null;
+
+            function fine(esito) {
+                if (conclusa) {
+                    return;
+                }
+                conclusa = true;
+                if (timer !== null) {
+                    window.clearTimeout(timer);
+                }
+                if (!esito) {
+                    googleMapsPromise = null;
+                }
+                resolve(esito);
+            }
+
+            function controlla() {
+                if (conclusa) {
+                    return;
+                }
+                if (mappePronte()) {
+                    fine(true);
+                    return;
+                }
+                if (tentativi++ < 120) {
+                    timer = window.setTimeout(controlla, 100);
+                    return;
+                }
+                fine(false);
+            }
+
+            let script = document.querySelector("script[data-ascoach-google-maps]");
+            if (!script) {
+                script = document.createElement("script");
+                script.src = "https://maps.googleapis.com/maps/api/js?key="
+                    + encodeURIComponent(GOOGLE_MAPS_API_KEY)
+                    + "&loading=async&libraries=places";
+                script.async = true;
+                script.dataset.ascoachGoogleMaps = "true";
+                script.addEventListener("error", () => {
+                    if (script.parentNode) {
+                        script.parentNode.removeChild(script);
+                    }
+                    fine(false);
+                }, { once: true });
+                document.head.appendChild(script);
+            }
+            controlla();
+        });
+        return googleMapsPromise;
+    }
 
     function componente(componenti, tipo, breve) {
         const trovato = (componenti || []).find((c) => c.types.includes(tipo));
@@ -344,7 +415,7 @@ window.asCoachIsMobile = function () {
     }
 
     // Restituisce fino a sei suggerimenti: la scelta resta all'utente.
-    window.asCoachPlaceSuggestions = function (query) {
+    function suggerimentiConApi(query) {
         return new Promise((resolve) => {
             let tentativi = 0;
 
@@ -382,9 +453,13 @@ window.asCoachIsMobile = function () {
 
             cerca();
         });
+    }
+
+    window.asCoachPlaceSuggestions = function (query) {
+        return caricaGoogleMaps().then((pronto) => pronto ? suggerimentiConApi(query) : []);
     };
 
-    window.asCoachPlaceDetails = function (placeId) {
+    function dettagliConApi(placeId) {
         return new Promise((resolve) => {
             if (!(window.google && google.maps && google.maps.places && google.maps.places.PlacesService)) {
                 resolve(null);
@@ -403,11 +478,15 @@ window.asCoachIsMobile = function () {
                 }
             );
         });
+    }
+
+    window.asCoachPlaceDetails = function (placeId) {
+        return caricaGoogleMaps().then((pronto) => pronto ? dettagliConApi(placeId) : null);
     };
 
     // Usato solo per il clic sulla mappa: qui il reverse geocoding è corretto
     // perché il punto scelto è la fonte della posizione.
-    window.asCoachReverseGeocode = function (lat, lng) {
+    function reverseGeocodeConApi(lat, lng) {
         return new Promise((resolve) => {
             if (!(window.google && google.maps && google.maps.Geocoder)) {
                 resolve(null);
@@ -426,9 +505,13 @@ window.asCoachIsMobile = function () {
                 }
             );
         });
+    }
+
+    window.asCoachReverseGeocode = function (lat, lng) {
+        return caricaGoogleMaps().then((pronto) => pronto ? reverseGeocodeConApi(lat, lng) : null);
     };
 
-    window.asCoachInitMapPicker = function (elementId, dotnetRef, lat, lng) {
+    function initMapPickerConApi(elementId, dotnetRef, lat, lng) {
         return new Promise((resolve) => {
             let tentativi = 0;
 
@@ -490,6 +573,12 @@ window.asCoachIsMobile = function () {
 
             avvia();
         });
+    }
+
+    window.asCoachInitMapPicker = function (elementId, dotnetRef, lat, lng) {
+        return caricaGoogleMaps().then((pronto) => pronto
+            ? initMapPickerConApi(elementId, dotnetRef, lat, lng)
+            : false);
     };
 
     window.asCoachSetMapPickerPosition = function (elementId, lat, lng) {
@@ -585,4 +674,137 @@ window.asCoachIsMobile = function () {
     });
 
     pianifica();
+})();
+
+// ---------------------------------------------------------------------------
+// Consenso cookie e contenuti esterni. I cookie tecnici restano sempre attivi;
+// Google Maps nelle pagine pubbliche parte solo con "Accetta tutti" o con un
+// clic esplicito sull'anteprima. La scelta vale per la sessione della scheda
+// o del browser: alla chiusura si azzera e il banner ricompare.
+// ---------------------------------------------------------------------------
+(function () {
+    const CHIAVE_CONSENSO = "ascoach_cookie_consent";
+    const VERSIONE_CONSENSO = 1;
+
+    let statoConsenso = null;
+
+    function leggiConsenso() {
+        try {
+            const salvato = window.sessionStorage.getItem(CHIAVE_CONSENSO);
+            if (!salvato) {
+                return null;
+            }
+            const dati = JSON.parse(salvato);
+            if (!dati || dati.versione !== VERSIONE_CONSENSO) {
+                return null;
+            }
+            if (dati.scelta !== "all" && dati.scelta !== "necessary") {
+                return null;
+            }
+            return dati.scelta;
+        } catch {
+            return null;
+        }
+    }
+
+    function scriviConsenso(scelta) {
+        try {
+            window.sessionStorage.setItem(CHIAVE_CONSENSO, JSON.stringify({
+                scelta: scelta,
+                versione: VERSIONE_CONSENSO
+            }));
+        } catch {
+            // Se lo storage è bloccato, la scelta vale per la pagina corrente.
+        }
+    }
+
+    function banner() {
+        return document.getElementById("cookieBanner");
+    }
+
+    function mostraBanner() {
+        const elemento = banner();
+        if (elemento) {
+            elemento.hidden = false;
+        }
+    }
+
+    function nascondiBanner() {
+        const elemento = banner();
+        if (elemento) {
+            elemento.hidden = true;
+        }
+    }
+
+    let notificaConsensoMappe = null;
+
+    function notificaStatoMappe(scelta) {
+        if (!notificaConsensoMappe) {
+            return;
+        }
+        notificaConsensoMappe
+            .invokeMethodAsync("AggiornaConsensoMappePubbliche", scelta)
+            .catch(function () { });
+    }
+
+    function impostaConsenso(scelta) {
+        statoConsenso = scelta;
+        scriviConsenso(scelta);
+        document.documentElement.dataset.cookieConsent = scelta;
+        nascondiBanner();
+        notificaStatoMappe(scelta);
+    }
+
+    // La pagina /indirizzo registra un callback per far gestire gli iframe a Blazor:
+    // così il consenso e il DOM idratato restano sincronizzati senza doppie richieste.
+    window.asCoachInizializzaMappePubbliche = function (dotNetRef) {
+        notificaConsensoMappe = dotNetRef;
+        const scelta = statoConsenso || leggiConsenso() || "necessary";
+        return dotNetRef.invokeMethodAsync("AggiornaConsensoMappePubbliche", scelta);
+    };
+
+    window.asCoachRimuoviNotificaMappePubbliche = function (dotNetRef) {
+        if (!dotNetRef || notificaConsensoMappe === dotNetRef) {
+            notificaConsensoMappe = null;
+        }
+    };
+
+    document.addEventListener("click", function (evento) {
+        const bersaglio = evento.target instanceof Element ? evento.target : null;
+        if (!bersaglio) {
+            return;
+        }
+
+        const azione = bersaglio.closest("[data-cookie-action]");
+        if (azione) {
+            evento.preventDefault();
+            const scelta = azione.getAttribute("data-cookie-action") === "all" ? "all" : "necessary";
+            impostaConsenso(scelta);
+            return;
+        }
+
+        const apri = bersaglio.closest("[data-cookie-open]");
+        if (apri) {
+            evento.preventDefault();
+            mostraBanner();
+            return;
+        }
+    });
+
+    function avviaConsenso() {
+        statoConsenso = leggiConsenso();
+        if (statoConsenso) {
+            document.documentElement.dataset.cookieConsent = statoConsenso;
+            nascondiBanner();
+        } else {
+            delete document.documentElement.dataset.cookieConsent;
+            mostraBanner();
+        }
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", avviaConsenso, { once: true });
+    } else {
+        avviaConsenso();
+    }
 })();

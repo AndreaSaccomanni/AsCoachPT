@@ -840,3 +840,38 @@ body:not(.home-3d-active) .whatsapp:focus-visible {
 .mud-dialog .mud-alert .mud-alert-message {
   color: var(--inner-ink) !important;
 }
+
+/* --------------------------- LEGALE E MAPPE SU CLIC --------------------- */
+
+body:not(.home-3d-active) .content .legal-eyebrow {
+  color: var(--inner-lime);
+}
+
+body:not(.home-3d-active) .content .legal-updated {
+  color: var(--inner-muted);
+}
+
+body:not(.home-3d-active) .content .address-map-placeholder {
+  border-top-color: var(--inner-line);
+  background: transparent;
+  color: var(--inner-ink);
+}
+
+body:not(.home-3d-active) .content .address-map-placeholder:hover,
+body:not(.home-3d-active) .content .address-map-placeholder:focus-visible {
+  background: rgba(244, 241, 229, 0.06);
+}
+
+body:not(.home-3d-active) .content .address-map-placeholder-icon {
+  border-color: rgba(244, 241, 229, 0.18);
+  background: rgba(244, 241, 229, 0.05);
+  color: var(--inner-lime);
+}
+
+body:not(.home-3d-active) .content .address-map-placeholder-copy strong {
+  color: var(--inner-lime);
+}
+
+body:not(.home-3d-active) .content .address-map-placeholder-copy small {
+  color: var(--inner-muted);
+}

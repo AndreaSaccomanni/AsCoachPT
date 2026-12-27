@@ -10,7 +10,7 @@ public sealed class ContattiService(IEmailSender emailSender)
     {
         var contenuto =
             "Nome: " + richiesta.Nome + "\n" +
-            "Cognome: " + richiesta.Cognome + "\n" +
+            "Email: " + richiesta.Email + "\n" +
             "Messaggio: " + richiesta.Messaggio + "\n";
 
         return emailSender.InviaAsync(

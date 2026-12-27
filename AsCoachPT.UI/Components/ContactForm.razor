@@ -7,9 +7,6 @@
             <MudTextField T="string" Label="Nome" @bind-Value="form.Nome" Variant="Variant.Outlined" Required="true" RequiredError="Campo obbligatorio" />
         </MudItem>
         <MudItem xs="12" sm="6">
-            <MudTextField T="string" Label="Cognome" @bind-Value="form.Cognome" Variant="Variant.Outlined" Required="true" RequiredError="Campo obbligatorio" />
-        </MudItem>
-        <MudItem xs="12">
             <MudTextField T="string" Label="Email" @bind-Value="form.Email" InputType="InputType.Email" Variant="Variant.Outlined" Required="true" RequiredError="Campo obbligatorio" />
         </MudItem>
         <MudItem xs="12">
@@ -21,7 +18,10 @@
         Invia richiesta
     </MudButton>
 
-    <p class="form-note">I campi contrassegnati con * sono obbligatori.</p>
+    <p class="form-note">
+        I campi sono obbligatori. Usiamo nome, email e messaggio solo per risponderti.
+        <a href="/privacy">Informativa privacy</a>.
+    </p>
 
     @if (campiNonValidi)
     {
@@ -65,7 +65,6 @@
         campiNonValidi = false;
 
         if (string.IsNullOrWhiteSpace(form.Nome) ||
-            string.IsNullOrWhiteSpace(form.Cognome) ||
             string.IsNullOrWhiteSpace(form.Messaggio) ||
             !System.Net.Mail.MailAddress.TryCreate(form.Email, out _))
         {
@@ -82,7 +81,6 @@
             {
                 inviato = true;
                 form.Nome = string.Empty;
-                form.Cognome = string.Empty;
                 form.Email = string.Empty;
                 form.Messaggio = string.Empty;
                 Snackbar.Add("Messaggio inviato correttamente", Severity.Success);

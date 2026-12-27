@@ -1,6 +1,8 @@
 @page "/indirizzo"
+@implements IAsyncDisposable
 @inject IndirizzoService IndirizziSvc
 @inject AuthenticationStateProvider AuthState
+@inject IJSRuntime JS
 
 <MudContainer MaxWidth="MaxWidth.Large" Class="my-8 address-page">
     <div class="page-head">
@@ -49,10 +51,29 @@
                         </div>
                     </div>
 
-                    <iframe class="address-map" loading="lazy" allowfullscreen
-                            referrerpolicy="no-referrer-when-downgrade"
-                            src="@LinkMappa(indirizzo)"
-                            title="Mappa di @indirizzo.NomeStudio, @indirizzo.Via @indirizzo.NumeroCivico, @indirizzo.Citta"></iframe>
+                    <div class="address-map-slot">
+                        @if (MappaVisibile(indirizzo))
+                        {
+                            <iframe class="address-map"
+                                    src="@LinkMappa(indirizzo)"
+                                    title="Mappa di @indirizzo.NomeStudio, @indirizzo.Via @indirizzo.NumeroCivico, @indirizzo.Citta"
+                                    loading="lazy"
+                                    allowfullscreen
+                                    referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        }
+                        else
+                        {
+                            <button type="button" class="address-map-placeholder" @onclick="() => ApriMappa(indirizzo.Id)">
+                                <span class="address-map-placeholder-icon" aria-hidden="true">
+                                    <i class="fas fa-location-dot"></i>
+                                </span>
+                                <span class="address-map-placeholder-copy">
+                                    <strong>Mostra la mappa</strong>
+                                    <small>Google Maps si carica solo dopo il clic o con il consenso ai contenuti esterni.</small>
+                                </span>
+                            </button>
+                        }
+                    </div>
                 </article>
             }
         </div>
@@ -62,6 +83,15 @@
 @code {
     // Studi attivi mostrati con indirizzo e mappa.
     private List<Indirizzo> indirizzi = new();
+
+    // Mappe aperte manualmente quando l'utente non ha accettato i contenuti esterni.
+    private readonly HashSet<long> mappeAperte = new();
+
+    // Vero quando l'utente ha accettato tutti i contenuti esterni.
+    private bool consensoEsterni;
+
+    // Riferimento .NET usato da JavaScript per notificare i cambi di consenso.
+    private DotNetObjectReference<Indirizzi>? riferimentoJs;
 
     // Vero finché la lista non ha finito di caricare.
     private bool loading = true;
@@ -88,6 +118,80 @@
         finally
         {
             loading = false;
+        }
+    }
+
+    /// <summary>
+    /// Registra il callback con JavaScript e allinea lo stato delle mappe al consenso corrente.
+    /// Le mappe vengono renderizzate da Blazor, evitando modifiche esterne al DOM idratato.
+    /// </summary>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            riferimentoJs = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("asCoachInizializzaMappePubbliche", riferimentoJs);
+        }
+        catch (Exception)
+        {
+            // Interop non disponibile (prerender o circuito chiuso): restano i pulsanti.
+        }
+    }
+
+    /// <summary>Riceve da JavaScript lo stato del consenso ai contenuti esterni.</summary>
+    [JSInvokable]
+    public Task AggiornaConsensoMappePubbliche(string? scelta)
+    {
+        var tutti = string.Equals(scelta, "all", StringComparison.Ordinal);
+        var modificato = consensoEsterni != tutti;
+        consensoEsterni = tutti;
+
+        if (!tutti && mappeAperte.Count > 0)
+        {
+            mappeAperte.Clear();
+            modificato = true;
+        }
+
+        if (modificato)
+        {
+            StateHasChanged();
+        }
+
+        return Task.CompletedTask;
+    }
+
+    /// <summary>Vero se la mappa dello studio può essere mostrata.</summary>
+    private bool MappaVisibile(Indirizzo indirizzo) =>
+        consensoEsterni || mappeAperte.Contains(indirizzo.Id);
+
+    /// <summary>Apre su richiesta la mappa di un singolo studio.</summary>
+    private void ApriMappa(long id) => mappeAperte.Add(id);
+
+    /// <summary>Rimuove il callback JS quando si lascia la pagina.</summary>
+    public async ValueTask DisposeAsync()
+    {
+        if (riferimentoJs is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await JS.InvokeVoidAsync("asCoachRimuoviNotificaMappePubbliche", riferimentoJs);
+        }
+        catch (Exception)
+        {
+            // Circuito già chiuso: il riferimento JS non è più raggiungibile.
+        }
+        finally
+        {
+            riferimentoJs.Dispose();
+            riferimentoJs = null;
         }
     }
 

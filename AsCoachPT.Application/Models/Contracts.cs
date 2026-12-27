@@ -35,7 +35,6 @@ public class UpdatePrenotazioneRequest
 public class FormInformazioni
 {
     public string Nome { get; set; } = string.Empty;
-    public string Cognome { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string Messaggio { get; set; } = string.Empty;
 }

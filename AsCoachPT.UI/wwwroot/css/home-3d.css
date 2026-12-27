@@ -360,7 +360,7 @@ body.home-3d-active .navbar-transparent::before {
 
 .home-3d .services-section {
   position: relative;
-  padding: clamp(4rem, 9vw, 7rem) 0 clamp(11rem, 18vw, 15rem);
+  padding: clamp(4rem, 9vw, 7rem) 0 0;
   overflow: hidden;
   background: linear-gradient(
     180deg,
@@ -766,7 +766,7 @@ body.home-3d-active .site-footer .footer-bottom {
 
   .home-3d .services-section {
     padding-top: 3.2rem;
-    padding-bottom: 9.5rem;
+    padding-bottom: 0;
   }
 
   .home-3d .services-section::after {

@@ -11,14 +11,17 @@ La repository React/Spring originale (`FRONT_END-CAPSTONE` + `CAPSTONE`) resta i
 ## 1. Funzionalità
 
 ### Area pubblica
-- Home con hero a tutta pagina, servizi, “Chi sono”, contatti e footer.
+- Home con hero a tutta pagina, sfondo 3D interattivo, servizi, “Chi sono”, contatti e footer.
 - Sezione servizi editoriale a righe numerate, con immagine, descrizione e dettagli in dialogo.
-- Pagina indirizzi con schede in stile “mappa + dettagli”, mappa Google caricata su richiesta.
+- Pagina indirizzi con schede in stile “mappa + dettagli”; Google Maps parte solo su clic o dopo consenso.
 - Prenotazione online con calendario, orari disponibili e selezione dello studio.
 - Registrazione con nome, cognome, data di nascita, email, telefono e password.
 - Login con **email** (lo username storico resta come fallback temporaneo).
 - Recupero password tramite link email monouso.
 - Login con Google per account **già registrati** e con **email Google verificata**.
+- Modulo contatti essenziale: nome, email e messaggio, con link all’informativa privacy.
+- Banner cookie con X / Solo necessari / Accetta tutti e preferenze riapribili dal footer.
+- Pagina `/privacy` con informativa privacy, cookie e contenuti esterni.
 
 ### Area autenticata
 - Prenotazioni future dell’utente.
@@ -72,10 +75,11 @@ interfacce di Application ed è registrata con `AddInfrastructure(configuration)
 
 | Percorso | Descrizione |
 |---|---|
-| `/` | Home |
+| `/` | Home con scena 3D interattiva |
 | `/servizi` | Servizi (pagina dedicata) |
 | `/chiSono` | “Chi sono” (pagina dedicata) |
 | `/indirizzo` | Indirizzi e mappe pubbliche |
+| `/privacy` | Informativa privacy, cookie e contenuti esterni |
 | `/creaprenotazione` | Prenotazione |
 | `/prenotazioni` | Prenotazioni utente/staff |
 | `/gestioneIndirizzi` | Gestione studi (staff) |
@@ -202,7 +206,14 @@ Gli avvisi staff vengono inviati a `Mail:StaffNotificationRecipient`
 - Coordinate formattate con cultura invariante: con `it-IT` la virgola decimale romperebbe
   l’URL di Google Maps.
 - Pagina pubblica con schede “mappa + dettagli” in stile Maddalena: griglia a 2 colonne,
-  1 colonna su mobile, mappa caricata su richiesta.
+  1 colonna su mobile, mappa caricata solo su clic o dopo consenso ai contenuti esterni.
+- Gestione consenso mappe nella pagina pubblica affidata a Blazor (`Indirizzi.razor`):
+  con consenso `all` gli iframe vengono creati dopo l’idratazione; con `necessary` restano
+  i pulsanti “Mostra la mappa” e ogni clic carica solo la mappa scelta.
+- Alla revoca del consenso gli iframe vengono rimossi subito e i pulsanti ripristinati;
+  il consenso viene riletto a ogni navigazione verso `/indirizzo`.
+- Ricerca luoghi e mappa del selettore indirizzi in area staff usano il caricamento lazy di
+  Google Maps/Places solo all’apertura del dialogo.
 - Abilitazione/disabilitazione studio con liberazione dei giorni di ricevimento.
 - Uno studio può essere aggiunto e restare attivo anche senza giorni di ricevimento: è
   indicato come “Solo su appuntamento” e non è prenotabile online.
@@ -214,22 +225,79 @@ Gli avvisi staff vengono inviati a `Mail:StaffNotificationRecipient`
 ### Palette e tipografia
 - Colore principale: **OliveDrab `#6B8E23`** (W3Schools).
 - Toni derivati: `#57731D` (hover), `#8FA94A` (chiaro), superfici `#E3E9D2` / `#F2F4E9`.
-- Font: **Fraunces** (display) + **Manrope** (testo).
+- Font: **Fraunces** (display) + **Manrope** (testo), self-hosted in `wwwroot/fonts` con
+  `wwwroot/css/fonts.css`; licenze OFL incluse; nessuna richiesta a Google Fonts.
 - Tema MudBlazor allineato alla palette.
+
+### Asset e script locali
+- `wwwroot/lib/` contiene Bootstrap, FontAwesome, GSAP, ScrollTrigger, Lenis e Three.js.
+- `wwwroot/js/site.js` gestisce navigazione, reveal, modali, mappe staff e consenso cookie.
+- `wwwroot/js/home-3d.js` gestisce la scena 3D della home.
+- `wwwroot/fonts/` contiene Manrope e Fraunces con le relative licenze OFL.
 
 ### Comportamenti UI
 - Hero sempre visibile interamente anche su schermi bassi; freccia e pulsanti non tagliati.
 - Nome utente in navbar come chip cliccabile per il cambio password.
-- Footer con soli link Home, Indirizzi, Prenota.
+- Footer con soli link di navigazione Home, Indirizzi, Prenota; in basso link a
+  “Privacy e cookie”, “Preferenze cookie” e P.IVA (segnaposto `----------------`).
 - Tabelle con colonna Azioni per prima e menu a tre puntini.
 - Dialog di creazione/modifica larghi ma con campi proporzionati (max-width dedicata).
 - Servizi a righe editoriali, non card.
 - Animazioni di comparsa con `IntersectionObserver` + `MutationObserver`, per non perdere
   gli elementi dopo le navigazioni Blazor.
+- Home con scena 3D interattiva (nastro liquido Three.js con shader GLSL, cursore, scroll
+  GSAP/ScrollTrigger e Lenis su desktop); solo in home, con fallback statico,
+  `prefers-reduced-motion`, pausa quando la tab è nascosta e cleanup alla navigazione.
+  Three.js viene importato solo quando la home è presente.
+- Banner cookie fisso, accessibile e responsive; X e “Solo necessari” non caricano contenuti
+  esterni.
 
 ---
 
-## 8. Database
+## 8. Conformità privacy, cookie e contenuti esterni
+
+### Dati e informativa
+- Pagina `/privacy` con titolare, categorie di dati, finalità e basi giuridiche,
+  destinatari, tempi di conservazione, diritti dell’interessato e sezione cookie.
+- Conservazione dichiarata: log tecnici dell’hosting fino a 30 giorni; richieste dal modulo
+  contatti fino a 12 mesi; account fino alla cancellazione; dati di prenotazioni ed email
+  collegate fino a 24 mesi dall’ultima prestazione (salvo obblighi di legge o tutela legale).
+- Dati richiesti dal modulo contatti: solo **nome**, **email** e **messaggio**.
+- Titolare: Alessandro Saccomanni, Via Madonna del Prato 5, 05023 Civitella del Lago (TR),
+  email `alessandrosaccomanni.pt@gmail.com`, telefono `+39 377 208 2714`.
+- P.IVA: segnaposto `----------------` in `Footer.razor` e `Privacy.razor`; **va sostituito
+  con la P.IVA reale prima della pubblicazione**.
+- Non sono presenti analytics, pixel pubblicitari, newsletter o dati di pagamento.
+
+### Banner cookie e consenso
+- Markup in `App.razor`, logica in `wwwroot/js/site.js`.
+- Scelta salvata in `sessionStorage` con chiave `ascoach_cookie_consent`
+  (`{ scelta, versione }`): vale per la sessione della scheda o del browser e si azzera
+  alla chiusura di scheda o browser; versione attuale `1`.
+- Azioni:
+  - **X** e **Solo necessari** → `necessary`: restano attivi solo i cookie tecnici;
+  - **Accetta tutti** → `all`: consente il caricamento automatico dei contenuti esterni;
+  - **Preferenze cookie** nel footer riapre il banner anche dopo la scelta.
+- Cookie tecnici documentati in `/privacy`: `ascoach.auth`, `ascoach.session_start`,
+  `ascoach.google.external` e cookie antiforgery ASP.NET Core.
+- La revoca del consenso (`necessary`) notifica Blazor e rimuove gli iframe Google Maps
+  già presenti nella pagina corrente.
+
+### Contenuti esterni e font
+- **Nessuna richiesta a domini esterni al primo caricamento** delle pagine pubbliche.
+- Font **Manrope** e **Fraunces** self-hosted (`wwwroot/fonts`, `wwwroot/css/fonts.css`):
+  nessuna richiesta a `fonts.googleapis.com` / `fonts.gstatic.com` dal sito.
+- Google Maps, Places e mappe di gestione vengono caricati solo dopo clic esplicito o con
+  consenso `all`; lo script Google Maps viene iniettato solo quando una funzione lo richiede.
+- Dopo il consenso/clic la pagina pubblica può contattare `www.google.com`,
+  `maps.gstatic.com`, `maps.googleapis.com`; l’iframe Google Maps può a sua volta caricare
+  `fonts.googleapis.com` e `fonts.gstatic.com`. Non ci sono video incorporati.
+- Le pagine pubbliche espongono una CSP in `Report-Only` (`Program.cs`) con `font-src 'self'`,
+  `frame-src` per Google Maps e nessuna dipendenza da Google Fonts.
+
+---
+
+## 9. Database
 
 Tabelle principali: `utenti`, `ruoli`, `indirizzi`, `servizi`, `prenotazioni`,
 `notifiche_prenotazioni`.
@@ -251,7 +319,7 @@ Seed automatici: ruoli, massaggi e consulenze iniziali se assenti.
 
 ---
 
-## 9. Configurazione
+## 10. Configurazione
 
 ### Connessione database
 - Sviluppo: User Secrets `ConnectionStrings:Default`.
@@ -306,7 +374,7 @@ Non committare mai `Mail:Password`, `Resend:ApiKey` o Client Secret.
 
 ---
 
-## 10. Avvio locale
+## 11. Avvio locale
 
 Requisiti: .NET SDK 10, PostgreSQL locale (oppure SQLite), eventuale App Password Gmail.
 
@@ -326,7 +394,7 @@ Il profilo di lancio attuale espone `http://localhost:5062`.
 
 ---
 
-## 11. Pubblicazione
+## 12. Pubblicazione
 
 | Ramo | Uso | Deploy |
 |---|---|---|
@@ -368,7 +436,7 @@ Apps Script/Gmail API. Resend non accetta `gmail.com` come dominio mittente.
 
 ---
 
-## 12. Sicurezza
+## 13. Sicurezza
 
 - Password BCrypt.
 - Token reset salvato solo come hash SHA-256, scadenza 30 minuti, monouso.
@@ -378,11 +446,13 @@ Apps Script/Gmail API. Resend non accetta `gmail.com` come dominio mittente.
 - Cookie `HttpOnly`, `SameSite=Lax`, sessione assoluta.
 - Invalidazione sessioni al riavvio e al cambio/reset password.
 - Google login solo con email verificata e account esistente.
-- Header di sicurezza; CSP attualmente in `Report-Only` per non bloccare Google Maps/font.
+- Header di sicurezza (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`)
+  e CSP in `Report-Only` con `font-src 'self'`: Google Maps resta consentito solo dopo
+  clic/consenso, Google Fonts non è più usato.
 
 ---
 
-## 13. Verifiche e stato
+## 14. Verifiche e stato
 
 Build:
 
@@ -398,10 +468,31 @@ e smoke test manuali su:
 - email di benvenuto, conferma, modifica e annullamento;
 - notifiche staff in-app;
 - Google OAuth (client e redirect verificati);
-- migrazioni database e deploy Render.
+- migrazioni database e deploy Render;
+- conformità privacy/cookie/contenuti esterni.
+
+### Verifiche conformità (27 dicembre 2026)
+- `dotnet build AsCoachPT.UI/AsCoachPT.UI.csproj -c Debug --no-restore`: 0 errori, 0 avvisi.
+- `node --check AsCoachPT.UI/wwwroot/js/site.js`: ok.
+- Browser Chromium locale desktop/mobile:
+  - home con storage pulito: 0 richieste esterne prima del consenso;
+  - font serviti da `/fonts/...`;
+  - banner: X / Solo necessari / Accetta tutti, scelta mantenuta ricaricando la stessa
+    scheda, nuovo banner in una nuova scheda e riapertura dal footer;
+  - `/privacy` completa e raggiungibile;
+  - modulo contatti con soli Nome / Email / Messaggio;
+  - `/indirizzo`: nessuna mappa prima di clic o consenso, revoca del consenso con ritorno ai
+    pulsanti, reload con `all` senza doppio caricamento né `ERR_ABORTED`;
+  - navigazione SPA home ↔ `/indirizzo` con consenso riletto correttamente;
+  - mobile 390×844 senza overflow orizzontale.
+- In sviluppo può comparire un 404 per
+  `/_framework/dotnet-browser-tools/hot-reload-settings.json` (strumentazione hot reload),
+  senza impatto sul sito.
 
 Stato produzione attuale:
 - autenticazione email: funzionante;
 - Google OAuth: redirect e client validi; login reale da verificare con account Google;
 - email: funzionanti via Resend da `noreply@ascoach.it` con Reply-To Gmail;
-- invio diretto da Gmail in produzione: bloccato dal limite SMTP di Render.
+- invio diretto da Gmail in produzione: bloccato dal limite SMTP di Render;
+- conformità privacy/cookie/font self-hosted: implementata e verificata in locale, in attesa di deploy;
+- P.IVA: segnaposto `----------------` da sostituire prima della pubblicazione.

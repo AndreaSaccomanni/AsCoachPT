@@ -193,7 +193,7 @@ if (!applicazioneWeb.Environment.IsDevelopment())
     applicazioneWeb.UseHsts();
 }
 
-// Intestazioni di sicurezza: la CSP è in sola segnalazione per non bloccare Google Maps e font.
+// Intestazioni di sicurezza: la CSP è in sola segnalazione per non bloccare le mappe caricate su clic/consenso.
 applicazioneWeb.Use(async (contesto, successivo) =>
 {
     var intestazioni = contesto.Response.Headers;
@@ -202,9 +202,10 @@ applicazioneWeb.Use(async (contesto, successivo) =>
     intestazioni["Permissions-Policy"] = "camera=(), geolocation=(), microphone=()";
     intestazioni["Content-Security-Policy-Report-Only"] =
         "default-src 'self'; script-src 'self' 'unsafe-inline' https://maps.googleapis.com; " +
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; " +
+        "style-src 'self' 'unsafe-inline'; font-src 'self'; " +
         "img-src 'self' data: https://maps.gstatic.com https://maps.googleapis.com; " +
-        "frame-src https://www.google.com https://maps.google.com; connect-src 'self' ws: wss:; " +
+        "frame-src https://www.google.com https://maps.google.com; " +
+        "connect-src 'self' ws: wss: https://maps.googleapis.com https://maps.gstatic.com; " +
         "form-action 'self'; base-uri 'self'; frame-ancestors 'self'";
 
     await successivo(contesto);

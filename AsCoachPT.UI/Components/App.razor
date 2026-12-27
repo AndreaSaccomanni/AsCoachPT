@@ -9,9 +9,9 @@
     <base href="/" />
     <link rel="icon" type="image/webp" href="logo-icon.webp" />
     <title>Alessandro Saccomanni - PT</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/fraunces-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/fonts.css" />
     <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="_content/MudBlazor/MudBlazor.min.css" />
     <link rel="stylesheet" href="lib/fontawesome/css/all.min.css" />
@@ -45,6 +45,22 @@
         }
     </script>
     <Routes @rendermode="InteractiveServer" />
+
+    <div id="cookieBanner" class="cookie-banner" role="dialog" aria-modal="false" aria-labelledby="cookieBannerTitle" aria-describedby="cookieBannerText" hidden>
+        <button type="button" class="cookie-banner-close" data-cookie-action="necessary" aria-label="Chiudi e accetta solo i cookie tecnici">×</button>
+        <p class="cookie-banner-kicker">Cookie e contenuti esterni</p>
+        <h2 id="cookieBannerTitle" class="cookie-banner-title">Scegli tu cosa caricare</h2>
+        <p id="cookieBannerText" class="cookie-banner-text">
+            Usiamo solo cookie tecnici necessari. Google Maps e i contenuti esterni partono
+            dopo un clic o con il tuo consenso; nessun analytics, pixel o pubblicità.
+            <a href="/privacy#cookie">Leggi l'informativa privacy e cookie</a>.
+        </p>
+        <div class="cookie-banner-actions">
+            <button type="button" class="cookie-btn cookie-btn-primary" data-cookie-action="all">Accetta tutti</button>
+            <button type="button" class="cookie-btn cookie-btn-ghost" data-cookie-action="necessary">Solo necessari</button>
+        </div>
+    </div>
+
     <script src="lib/gsap/gsap.min.js"></script>
     <script src="lib/gsap/ScrollTrigger.min.js"></script>
     <script src="lib/lenis/lenis.min.js"></script>
@@ -52,7 +68,6 @@
     <script src="_content/MudBlazor/MudBlazor.min.js"></script>
     <script src="_framework/blazor.web.js"></script>
     <script type="module" src="js/home-3d.js"></script>
-    <script async src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBTbyMuRT3RIdWRocr2h1McvNLXpVzLJc4&loading=async&libraries=places"></script>
 </body>
 
 </html>
