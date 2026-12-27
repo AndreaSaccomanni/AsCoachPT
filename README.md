@@ -238,6 +238,8 @@ Gli avvisi staff vengono inviati a `Mail:StaffNotificationRecipient`
 ### Comportamenti UI
 - Hero sempre visibile interamente anche su schermi bassi; freccia e pulsanti non tagliati.
 - Nome utente in navbar come chip cliccabile per il cambio password.
+- Logo della navbar e link “Privacy e cookie” nel footer riportano sempre a inizio pagina,
+  anche quando la destinazione è già la pagina corrente.
 - Footer con soli link di navigazione Home, Indirizzi, Prenota; in basso link a
   “Privacy e cookie”, “Preferenze cookie” e P.IVA (segnaposto `----------------`).
 - Tabelle con colonna Azioni per prima e menu a tre puntini.

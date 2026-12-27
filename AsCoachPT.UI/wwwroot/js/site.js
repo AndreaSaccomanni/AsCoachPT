@@ -164,6 +164,58 @@
         initCursor();
         initReveal();
         initNavbarState();
+        initInizioPagina();
+    }
+
+    // Il logo della navbar e il link Privacy del footer devono riportare
+    // sempre all'inizio della pagina: se la destinazione è già quella corrente
+    // si scorre in cima senza ricaricare, altrimenti la navigazione parte da 0.
+    function initInizioPagina() {
+        function normalizzaPercorso(percorso) {
+            return (percorso || "/").replace(/\/+$/, "") || "/";
+        }
+
+        let percorsoCorrente = normalizzaPercorso(window.location.pathname);
+
+        function aggiornaPercorso() {
+            const percorso = normalizzaPercorso(window.location.pathname);
+            if (percorso === percorsoCorrente) {
+                return;
+            }
+
+            percorsoCorrente = percorso;
+            requestAnimationFrame(() => window.asCoachScrollTop(true));
+        }
+
+        document.addEventListener("click", (event) => {
+            if (event.defaultPrevented || event.button !== 0 ||
+                event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+                return;
+            }
+
+            const collegamento = event.target instanceof Element
+                ? event.target.closest("a[data-ascoach-top]")
+                : null;
+            if (!collegamento) {
+                return;
+            }
+
+            const destinazione = new URL(collegamento.href, window.location.href);
+            if (destinazione.origin !== window.location.origin ||
+                normalizzaPercorso(destinazione.pathname) !== normalizzaPercorso(window.location.pathname)) {
+                return;
+            }
+
+            event.preventDefault();
+            event.stopPropagation();
+            window.asCoachScrollTop();
+        }, true);
+
+        new MutationObserver(aggiornaPercorso).observe(document.body, {
+            childList: true,
+            subtree: true
+        });
+        window.addEventListener("popstate", aggiornaPercorso);
     }
 
     // Il prerender di Blazor viene sostituito quando parte il circuito
@@ -234,6 +286,18 @@ window.asCoachScrollTo = function (id) {
     }
 
     window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+};
+
+// Torna all'inizio della pagina; su home usa Lenis per restare coerente con
+// lo scroll fluido della scena 3D.
+window.asCoachScrollTop = function (immediato) {
+    const lenis = window.__asCoachLenis;
+    if (lenis && typeof lenis.scrollTo === "function") {
+        lenis.scrollTo(0, immediato ? { immediate: true } : { duration: 1.1 });
+        return;
+    }
+
+    window.scrollTo({ top: 0, behavior: immediato ? "auto" : "smooth" });
 };
 
 // Dialoghi della sezione servizi: blocca lo scroll della pagina mentre sono aperti
